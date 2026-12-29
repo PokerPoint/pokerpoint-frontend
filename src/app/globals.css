@@ -60,9 +60,7 @@
 	color-scheme: light;
 }
 
-/* The site header also goes dark while it is over a black section (see CardTurn). */
-.dark,
-html[data-nav-dark] .siteHeader {
+.dark {
 	--bg: #000000;
 	--page: #000000;
 	--tile: #1c1c1e;

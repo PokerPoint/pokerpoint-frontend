@@ -12,7 +12,7 @@ const links = [
 
 export default function Navbar() {
 	return (
-		<header className={`glassBar siteHeader ${style.header}`}>
+		<header className={`glassBar ${style.header}`}>
 			<nav className={`container ${style.nav}`} aria-label="Main">
 				<Logo />
 				<div className={style.actions}>

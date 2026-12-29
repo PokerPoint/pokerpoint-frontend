@@ -1,6 +1,6 @@
 import Navbar from "./_components/landing/Navbar";
 import Hero from "./_components/landing/Hero";
-import CardTurn from "./_components/landing/CardTurn";
+import HiddenVotes from "./_components/landing/HiddenVotes";
 import Tiles from "./_components/landing/Tiles";
 import Facts from "./_components/landing/Facts";
 import Faq from "./_components/landing/Faq";
@@ -12,7 +12,7 @@ export default function HomePage() {
 			<Navbar />
 			<main>
 				<Hero />
-				<CardTurn />
+				<HiddenVotes />
 				<Tiles />
 				<Facts />
 				<Faq />
