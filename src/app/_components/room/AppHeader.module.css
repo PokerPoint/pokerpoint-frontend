@@ -2,25 +2,21 @@
 	position: sticky;
 	top: 0;
 	z-index: 50;
-	background: color-mix(in srgb, var(--bg) 85%, transparent);
-	backdrop-filter: blur(14px);
-	-webkit-backdrop-filter: blur(14px);
-	border-bottom: 1px solid var(--line);
 }
 
 .inner {
 	display: flex;
 	align-items: center;
 	gap: 1rem;
-	height: 64px;
+	height: calc(var(--bar-height) - 1px);
 }
 
 .room {
 	flex: 1;
 	min-width: 0;
 	text-align: center;
-	font-weight: 700;
-	color: var(--ink-dim);
+	font-size: 0.9375rem;
+	font-weight: 600;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -29,25 +25,28 @@
 .actions {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: 0.5rem;
 	margin-left: auto;
 }
 
 .leave {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.45rem;
-	padding: 0.5rem 0.9rem;
+	gap: 0.4rem;
+	padding: 0.4rem 0.9rem;
+	border: none;
 	border-radius: 999px;
-	border: 1px solid var(--line-strong);
-	background: var(--surface-2);
-	color: var(--ink-dim);
-	font-size: 0.88rem;
-	font-weight: 600;
-	transition: color 0.2s ease, border-color 0.2s ease;
+	background: var(--fill);
+	font-size: 0.875rem;
+	font-weight: 500;
+	transition: background-color 0.2s var(--ease), color 0.2s var(--ease), scale 0.2s var(--ease);
 }
 
 .leave:hover {
-	color: #ef4444;
-	border-color: #ef4444;
+	background: var(--danger-soft);
+	color: var(--danger);
+}
+
+.leave:active {
+	scale: 0.97;
 }

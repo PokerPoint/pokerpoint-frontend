@@ -1,15 +1,16 @@
 "use client";
 
-import { ElementType, ReactNode, useEffect, useRef, useState } from "react";
+import { CSSProperties, ElementType, ReactNode, useEffect, useRef, useState } from "react";
 
 interface Props {
 	children: ReactNode;
 	as?: ElementType;
 	delay?: number;
 	className?: string;
+	variant?: "rise" | "blur" | "scale";
 }
 
-export default function Reveal({ children, as: Tag = "div", delay = 0, className = "" }: Props) {
+export default function Reveal({ children, as: Tag = "div", delay = 0, className = "", variant = "rise" }: Props) {
 	const ref = useRef<HTMLElement | null>(null);
 	const [visible, setVisible] = useState(false);
 
@@ -37,7 +38,8 @@ export default function Reveal({ children, as: Tag = "div", delay = 0, className
 		<Tag
 			ref={ref}
 			className={`reveal ${visible ? "is-visible" : ""} ${className}`}
-			style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+			data-variant={variant}
+			style={delay ? ({ "--d": `${delay}ms` } as CSSProperties) : undefined}
 		>
 			{children}
 		</Tag>

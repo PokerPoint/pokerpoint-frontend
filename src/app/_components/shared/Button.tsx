@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ComponentPropsWithoutRef, ReactNode } from "react";
 import style from "./Button.module.css";
 
-type Variant = "primary" | "ghost" | "subtle";
+type Variant = "primary" | "ghost" | "subtle" | "link";
 type Size = "md" | "lg";
 
 interface OwnProps {

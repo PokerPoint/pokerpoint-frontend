@@ -26,7 +26,7 @@ export default function ConsentBanner() {
 	}
 
 	return (
-		<div className={style.banner} role="dialog" aria-label="Cookie consent" aria-live="polite">
+		<div className={`glass ${style.banner}`} role="dialog" aria-label="Cookie consent" aria-live="polite">
 			<div className={style.body}>
 				<Cookie size={20} className={style.icon} aria-hidden />
 				<p className={style.text}>

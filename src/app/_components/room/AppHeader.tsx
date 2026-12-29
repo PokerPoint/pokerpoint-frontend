@@ -10,7 +10,7 @@ interface Props {
 
 export default function AppHeader({ roomName, onLeave }: Props) {
 	return (
-		<header className={style.header}>
+		<header className={`glassBar ${style.header}`}>
 			<div className={`container ${style.inner}`}>
 				<Logo />
 				{roomName && (

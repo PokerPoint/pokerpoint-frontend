@@ -1,24 +1,30 @@
+import Link from "next/link";
 import Logo from "../shared/Logo";
 import Button from "../shared/Button";
 import ThemeToggle from "../shared/ThemeToggle";
 import style from "./Navbar.module.css";
 
+const links = [
+	{ label: "Features", href: "/#features" },
+	{ label: "How it works", href: "/#how" },
+	{ label: "FAQ", href: "/#faq" },
+];
+
 export default function Navbar() {
 	return (
-		<header className={style.header}>
-			<nav className={`container ${style.nav}`}>
+		<header className={`glassBar ${style.header}`}>
+			<nav className={`container ${style.nav}`} aria-label="Main">
 				<Logo />
-				<div className={style.links}>
-					<a href="#features" className={style.link}>
-						Features
-					</a>
-					<a href="#how" className={style.link}>
-						How it works
-					</a>
-				</div>
 				<div className={style.actions}>
+					{links.map((link) => (
+						<Link key={link.href} href={link.href} className={style.link}>
+							{link.label}
+						</Link>
+					))}
 					<ThemeToggle />
-					<Button href="/app/">Launch app</Button>
+					<Button href="/app/" className={style.cta}>
+						Launch app
+					</Button>
 				</div>
 			</nav>
 		</header>

@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import { ReactNode } from "react";
 import { site } from "@/lib/config";
 import Analytics from "./_components/shared/Analytics";
@@ -10,18 +10,6 @@ import "./globals.css";
 const inter = Inter({
 	subsets: ["latin"],
 	variable: "--font-inter",
-	display: "swap",
-});
-
-const display = Space_Grotesk({
-	subsets: ["latin"],
-	variable: "--font-display",
-	display: "swap",
-});
-
-const mono = JetBrains_Mono({
-	subsets: ["latin"],
-	variable: "--font-mono",
 	display: "swap",
 });
 
@@ -50,13 +38,15 @@ export const metadata: Metadata = {
 	},
 };
 
+export const viewport: Viewport = { themeColor: "#f5f5f7" };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
-		<html
-			lang="en"
-			className={`${inter.variable} ${display.variable} ${mono.variable}`}
-			suppressHydrationWarning
-		>
+		<html lang="en" className={inter.variable} suppressHydrationWarning>
+			<head>
+				{/* Marks the page as scripted before first paint, so scroll reveals start hidden only when they can run. */}
+				<script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+			</head>
 			<body>
 				<Providers>{children}</Providers>
 				<ConsentBanner />

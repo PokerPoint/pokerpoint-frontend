@@ -8,6 +8,7 @@ const columns = [
 		links: [
 			{ label: "How it works", href: "/#how" },
 			{ label: "Features", href: "/#features" },
+			{ label: "FAQ", href: "/#faq" },
 			{ label: "Launch app", href: "/app/" },
 		],
 	},
@@ -37,24 +38,22 @@ export default function Footer() {
 						Free, real-time planning poker for agile teams. Open and accessible for everyone.
 					</p>
 				</div>
-				<div className={style.columns}>
-					{columns.map((column) => (
-						<nav key={column.title} className={style.column}>
-							<h4 className={style.colTitle}>{column.title}</h4>
-							<ul>
-								{column.links.map((link) => (
-									<li key={link.label}>
-										{link.href.startsWith("http") ? (
-											<a href={link.href}>{link.label}</a>
-										) : (
-											<Link href={link.href}>{link.label}</Link>
-										)}
-									</li>
-								))}
-							</ul>
-						</nav>
-					))}
-				</div>
+				{columns.map((column) => (
+					<nav key={column.title} aria-label={column.title} className={style.column}>
+						<h2 className={style.colTitle}>{column.title}</h2>
+						<ul>
+							{column.links.map((link) => (
+								<li key={link.label}>
+									{link.href.startsWith("http") ? (
+										<a href={link.href}>{link.label}</a>
+									) : (
+										<Link href={link.href}>{link.label}</Link>
+									)}
+								</li>
+							))}
+						</ul>
+					</nav>
+				))}
 			</div>
 			<div className={`container ${style.bottom}`}>
 				<span>&copy; 2026 PokerPoint. All rights reserved.</span>

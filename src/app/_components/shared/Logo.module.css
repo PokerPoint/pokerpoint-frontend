@@ -1,10 +1,11 @@
 .logo {
 	display: inline-flex;
 	align-items: center;
+	flex-shrink: 0;
 }
 
 .logo img {
-	height: 30px;
+	height: 26px;
 	width: auto;
 }
 
