@@ -13,6 +13,12 @@
 	animation: enter 0.6s var(--ease) both;
 }
 
+/* In a room the bottom of the screen is where people vote, so the banner goes to the top. */
+:global(body:has([data-room])) .banner {
+	top: calc(var(--bar-height) + 0.75rem);
+	bottom: auto;
+}
+
 .body {
 	display: flex;
 	align-items: flex-start;

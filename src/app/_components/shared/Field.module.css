@@ -1,0 +1,43 @@
+/* Shared by every form in the app. */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	min-width: 0;
+}
+
+.label {
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.input {
+	width: 100%;
+	min-width: 0;
+	padding: 0.7rem 0.9rem;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--line-strong);
+	background: var(--field-bg);
+	font-size: 1rem;
+	transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.input::placeholder {
+	color: var(--ink-faint);
+}
+
+.input:focus {
+	outline: none;
+	border-color: var(--ink);
+	background: var(--field-focus);
+	box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.input[aria-invalid="true"] {
+	border-color: var(--danger);
+}
+
+.error {
+	font-size: 0.875rem;
+	color: var(--danger);
+}

@@ -1,49 +1,47 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import style from "./Modal.module.css";
 
 interface Props {
-	open: boolean;
 	onClose: () => void;
 	title: string;
 	children: ReactNode;
 }
 
-export default function Modal({ open, onClose, title, children }: Props) {
-	useEffect(() => {
-		if (!open) return;
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key === "Escape") onClose();
-		};
-		document.addEventListener("keydown", onKey);
-		document.body.style.overflow = "hidden";
-		return () => {
-			document.removeEventListener("keydown", onKey);
-			document.body.style.overflow = "";
-		};
-	}, [open, onClose]);
+/** Render it to open it. The native dialog handles focus, Escape and the backdrop. */
+export default function Modal({ onClose, title, children }: Props) {
+	const ref = useRef<HTMLDialogElement>(null);
 
-	if (!open) return null;
+	useEffect(() => {
+		const dialog = ref.current;
+		dialog?.showModal();
+		return () => dialog?.close();
+	}, []);
 
 	return (
-		<div className={style.overlay} onClick={onClose} role="presentation">
-			<div
-				className={style.panel}
-				role="dialog"
-				aria-modal="true"
-				aria-label={title}
-				onClick={(event) => event.stopPropagation()}
-			>
+		<dialog
+			ref={ref}
+			className={style.dialog}
+			aria-label={title}
+			onCancel={(event) => {
+				event.preventDefault();
+				onClose();
+			}}
+			onClick={(event) => {
+				if (event.target === event.currentTarget) onClose();
+			}}
+		>
+			<div className={style.panel}>
 				<div className={style.head}>
 					<h2 className={style.title}>{title}</h2>
 					<button type="button" className={style.close} aria-label="Close" onClick={onClose}>
-						<X size={20} />
+						<X size={18} />
 					</button>
 				</div>
-				<div className={style.body}>{children}</div>
+				{children}
 			</div>
-		</div>
+		</dialog>
 	);
 }

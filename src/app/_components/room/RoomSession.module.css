@@ -1,100 +1,145 @@
 .main {
+	flex: 1;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 1rem;
-	align-items: start;
-	padding-block: 1.25rem 4rem;
+	gap: 1.5rem;
+	width: 100%;
+	padding-inline: clamp(1rem, 2.5vw, 1.75rem);
 }
 
-.workspace,
-.sidebar {
+.play {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: clamp(1.75rem, 4.5vh, 3rem);
 	min-width: 0;
+	min-height: calc(100dvh - var(--bar-height));
+	padding-top: clamp(2rem, 6vh, 4rem);
 }
 
-/* The header has no space for the room name on phones. */
-.roomName {
-	padding-inline: 0.25rem;
-	font-weight: 600;
-	overflow-wrap: anywhere;
-}
-
-@media (min-width: 600px) {
-	.roomName {
-		display: none;
-	}
-}
-
-.board {
-	display: flex;
-	flex-direction: column;
-	gap: 1.75rem;
-	padding: clamp(1.25rem, 3.5vw, 2.25rem);
-}
-
-.panel {
-	min-width: 0;
-	padding: 1.25rem;
-}
-
-.panelTitle {
-	font-size: 0.9375rem;
-	letter-spacing: -0.011em;
-	margin-bottom: 0.8rem;
-}
-
-.boardHead {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 1.25rem;
-}
-
-.heading {
-	min-width: 0;
-	flex: 1 1 18rem;
+.head {
+	text-align: center;
 }
 
 .label {
-	display: block;
 	font-size: 0.9375rem;
-	font-weight: 500;
 	color: var(--ink-faint);
-	margin-bottom: 0.35rem;
 }
 
-.task {
-	font-size: clamp(1.6rem, 3.4vw, 2.4rem);
-	letter-spacing: -0.03em;
+.ticket {
+	max-width: 24em;
+	margin: 0.3rem auto 0;
+	font-size: clamp(1.75rem, 4vw, 2.75rem);
 	overflow-wrap: anywhere;
-	text-wrap: pretty;
 }
 
-.actions {
+.sub {
+	margin-top: 0.6rem;
+	text-align: center;
+	color: var(--ink-faint);
+}
+
+.first {
 	display: flex;
+	justify-content: center;
+	margin-top: 1.5rem;
+}
+
+.first button {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.status {
+	display: flex;
+	flex-direction: column;
 	align-items: center;
 	gap: 1rem;
+	text-align: center;
+	color: var(--ink-dim);
 }
 
-.your {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	font-size: 0.875rem;
+.outcome {
+	display: grid;
+	gap: 2rem;
+	padding-bottom: 3rem;
+}
+
+.decide {
+	display: grid;
+	justify-items: center;
+	gap: 1.5rem;
+}
+
+.estimate {
+	display: grid;
+	justify-items: center;
+	gap: 0.6rem;
+	font-size: 0.9375rem;
+	color: var(--ink-dim);
+}
+
+.options {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.35rem;
+}
+
+.options button {
+	min-width: 2.75rem;
+	height: 2.5rem;
+	padding-inline: 0.7rem;
+	border: none;
+	border-radius: 999px;
+	background: var(--fill);
+	color: var(--ink);
+	font-weight: 500;
+	transition: background-color 0.2s var(--ease);
+}
+
+.options button:hover {
+	background: var(--fill-hover);
+}
+
+.options button[aria-pressed="true"] {
+	background: var(--accent);
+	color: var(--accent-contrast);
+	font-weight: 600;
+}
+
+.moves {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.6rem;
+}
+
+.another {
+	display: grid;
+	gap: 0.8rem;
+	width: 100%;
+	text-align: center;
 	color: var(--ink-faint);
 }
 
-.your strong {
-	color: var(--ink);
-	font-size: 1.125rem;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
+/* Your cards stay within reach at the bottom of the screen. */
+.dock {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	display: flex;
+	margin-top: auto;
+	padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+	background: linear-gradient(to top, var(--bg) 82%, transparent);
 }
 
-.reconnecting {
+.side {
+	min-width: 0;
+	padding-bottom: 2rem;
+}
+
+.offline {
 	position: fixed;
 	top: calc(var(--bar-height) + 0.75rem);
 	inset-inline: 0;
@@ -105,20 +150,17 @@
 	pointer-events: none;
 }
 
-.reconnectingPill {
+.offlinePill {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.5rem 1.1rem;
 	border-radius: 999px;
-	box-shadow: var(--shadow-lg);
+	background: var(--button);
+	color: var(--button-ink);
 	font-size: 0.875rem;
 	font-weight: 500;
-	animation: drop 0.5s var(--ease) both;
-}
-
-.reconnectingPill svg {
-	color: var(--ink);
+	animation: drop 0.4s var(--ease) both;
 }
 
 @keyframes drop {
@@ -129,17 +171,18 @@
 }
 
 @media (min-width: 1000px) {
-	.main {
-		grid-template-columns: minmax(0, 1fr) 320px;
-		padding-top: 1.75rem;
+	.withQueue {
+		grid-template-columns: minmax(0, 1fr) 21rem;
 	}
 
-	.sidebar {
+	.side {
 		position: sticky;
-		top: calc(var(--bar-height) + 1.75rem);
-	}
-
-	.panel {
-		padding: 1.5rem;
+		top: var(--bar-height);
+		align-self: start;
+		max-height: calc(100dvh - var(--bar-height));
+		padding-block: 1.25rem;
+		overflow-y: auto;
+		margin-inline: -4px;
+		padding-inline: 4px;
 	}
 }

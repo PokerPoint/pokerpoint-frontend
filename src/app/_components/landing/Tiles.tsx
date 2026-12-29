@@ -1,8 +1,8 @@
 import { CSSProperties, ReactNode } from "react";
-import { Play } from "lucide-react";
+import { Check } from "lucide-react";
 import { cardPresets } from "@/lib/config";
 import { Phone } from "./Devices";
-import { CardFace } from "./PlayingCard";
+import { CardFace } from "../shared/PlayingCard";
 import style from "./Tiles.module.css";
 
 const TICKETS = [
@@ -45,18 +45,18 @@ export default function Tiles() {
 					</div>
 				</Tile>
 
-				<Tile title="Your Jira" body="Run a JQL query, then put a ticket to the vote.">
+				<Tile title="Your Jira" body="Run a JQL query and choose what to estimate.">
 					<div className={style.window}>
 						<div className={style.query}>
 							<span>project = PROJ AND sprint in futureSprints()</span>
 						</div>
 						{TICKETS.map((ticket) => (
 							<div key={ticket.key} className={style.ticket}>
+								<span className={style.check}>
+									<Check size={12} strokeWidth={3} />
+								</span>
 								<span className={style.key}>{ticket.key}</span>
 								<span className={style.summary}>{ticket.summary}</span>
-								<span className={style.vote}>
-									<Play size={11} fill="currentColor" /> Vote
-								</span>
 							</div>
 						))}
 					</div>

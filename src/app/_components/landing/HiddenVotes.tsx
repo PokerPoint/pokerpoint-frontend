@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CardBack, CardFace } from "./PlayingCard";
+import { CardBack, CardFace } from "../shared/PlayingCard";
 import style from "./HiddenVotes.module.css";
 
 const HANDS = [

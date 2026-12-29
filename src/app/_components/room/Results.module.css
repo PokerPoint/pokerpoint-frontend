@@ -1,0 +1,88 @@
+.results {
+	display: grid;
+	gap: 1.5rem;
+	animation: enter 0.6s var(--ease) 0.35s both;
+}
+
+.none {
+	text-align: center;
+	color: var(--ink-faint);
+}
+
+.stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 1rem clamp(1.75rem, 6vw, 4rem);
+	text-align: center;
+}
+
+.stats div {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.stats dt {
+	font-size: 0.875rem;
+	color: var(--ink-faint);
+}
+
+.stats dd {
+	font-size: clamp(2rem, 5vw, 2.75rem);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+}
+
+.bars {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+	gap: 0.7rem 1rem;
+	width: min(38rem, 100%);
+	margin-inline: auto;
+	list-style: none;
+	font-size: 0.9375rem;
+}
+
+.bars li {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+}
+
+.value {
+	font-weight: 600;
+	text-align: right;
+}
+
+.track {
+	height: 0.6rem;
+	border-radius: 999px;
+	background: var(--fill);
+	overflow: hidden;
+}
+
+.track span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--ink-faint);
+}
+
+.track .top {
+	background: var(--accent);
+}
+
+.names {
+	text-align: left;
+	color: var(--ink-dim);
+	overflow-wrap: anywhere;
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}

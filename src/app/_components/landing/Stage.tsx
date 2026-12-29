@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import VotingCards from "../room/VotingCards";
-import ParticipantList from "../room/ParticipantList";
-import RevealResults from "../room/RevealResults";
+import Hand from "../room/Hand";
+import Results from "../room/Results";
+import Table from "../room/Table";
 import { cardPresets } from "@/lib/config";
-import { Participant, RevealedVote } from "@/lib/types";
+import { summarise } from "@/lib/results";
+import { Participant } from "@/lib/types";
 import { Wordmark } from "../shared/Logo";
 import { Laptop, Phone } from "./Devices";
 import style from "./Stage.module.css";
@@ -31,7 +32,6 @@ const LATE = { userId: "sam", afterMs: 900 };
 const REVEAL_AFTER_MS = 2000;
 const VOTES: Record<string, string> = { alex: "5", mara: "5", sam: "8" };
 
-const nameFor = (id: string) => PEOPLE.find((p) => p.userId === id)?.displayName ?? "";
 const noop = () => {};
 
 /**
@@ -80,11 +80,16 @@ export default function Stage() {
 		setRound((n) => n + 1);
 	}
 
-	const voted = new Set(myVote === null ? arrived : [...arrived, YOU]);
-	const results: RevealedVote[] = PEOPLE.map(({ userId }) => ({
-		userId,
-		vote: userId === YOU ? (myVote ?? "") : VOTES[userId],
+	const seats = PEOPLE.map(({ userId, displayName }) => ({
+		id: userId,
+		name: displayName,
+		voted: userId === YOU ? myVote !== null : arrived.includes(userId),
+		vote: revealed ? (userId === YOU ? myVote : VOTES[userId]) : null,
 	}));
+	const summary = summarise(
+		seats.map((seat) => ({ userId: seat.id, name: seat.name, vote: seat.vote ?? "" })),
+		cardPresets.fibonacci,
+	);
 
 	return (
 		<div className={style.stage}>
@@ -95,36 +100,24 @@ export default function Stage() {
 							<div className={style.deskBar}>
 								<Wordmark />
 								<span>{ROOM}</span>
-								<span className={style.leave}>Leave</span>
+								<span className={style.leave}>Invite</span>
 							</div>
-							<div className={style.deskGrid}>
+							<div className={style.play}>
 								<div>
-									<div className={`sheet ${style.board}`}>
-										<p className={style.label}>{revealed ? "Results" : "Now estimating"}</p>
-										<p className={style.ticket}>{TICKET}</p>
-										{revealed ? (
-											<RevealResults votes={results} displayNameFor={nameFor} />
-										) : (
-											<VotingCards
-												showHeader={false}
-												cards={cardPresets.fibonacci}
-												selectedVote={null}
-												votingOpen
-												currentCard={TICKET}
-												onVote={noop}
-											/>
-										)}
-									</div>
-									<div className={`sheet ${style.next}`}>
-										<p className={style.nextTitle}>Tickets</p>
-										<p>Rate-limit the public API</p>
-										<p>Onboarding empty states</p>
-										<p>Move webhooks to a queue</p>
-									</div>
+									<p className={style.label}>{revealed ? "Results" : "Now voting"}</p>
+									<p className={style.ticket}>{TICKET}</p>
 								</div>
-								<div className={`sheet ${style.team}`}>
-									<ParticipantList participants={PEOPLE} votedUserIds={voted} votingOpen={!revealed} />
-								</div>
+								<Table seats={seats} revealed={revealed} />
+								{revealed ? (
+									<Results summary={summary} />
+								) : (
+									<>
+										<p className={style.count}>
+											{seats.filter((seat) => seat.voted).length} of {seats.length} voted
+										</p>
+										<Hand cards={cardPresets.fibonacci} selected={null} onVote={noop} />
+									</>
+								)}
 							</div>
 						</div>
 					</Laptop>
@@ -138,7 +131,7 @@ export default function Stage() {
 							{revealed ? (
 								<div className={style.handResult} role="status">
 									<span className={style.handLabel}>Most picked</span>
-									<span className={style.handNumber}>5</span>
+									<span className={style.handNumber}>{summary.top.join(", ")}</span>
 									<span className={style.handYours}>You picked {myVote}</span>
 									<button type="button" className={style.again} onClick={again}>
 										<RotateCcw size={15} aria-hidden="true" /> Vote again

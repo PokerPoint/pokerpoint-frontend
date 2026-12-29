@@ -1,10 +1,17 @@
+import { LastRoom, Queue } from "./types";
+
 const KEYS = {
 	userUUID: "userUUID",
 	displayName: "pokerPointDisplayName",
-	jiraLinked: "jiraLinked",
+	jiraRoom: "pokerPointJiraRoom",
+	lastRoom: "pokerPointLastRoom",
+	queue: "pokerPointQueue",
 };
 
-function generateUUID(): string {
+/** The server deletes a room 8 hours after it is created, so nothing about it is worth keeping longer. */
+const ROOM_LIFETIME_MS = 8 * 60 * 60 * 1000;
+
+export function generateUUID(): string {
 	if (typeof crypto !== "undefined" && crypto.randomUUID) {
 		return crypto.randomUUID();
 	}
@@ -13,6 +20,28 @@ function generateUUID(): string {
 		const v = c === "x" ? r : (r & 0x3) | 0x8;
 		return v.toString(16);
 	});
+}
+
+function read<T>(key: string): T | null {
+	if (typeof window === "undefined") return null;
+	try {
+		const raw = localStorage.getItem(key);
+		if (!raw) return null;
+		const { savedAt, value } = JSON.parse(raw);
+		if (Date.now() - savedAt < ROOM_LIFETIME_MS) return value as T;
+		localStorage.removeItem(key);
+	} catch {
+		// Unreadable or blocked storage is the same as having nothing saved.
+	}
+	return null;
+}
+
+function write(key: string, value: unknown): void {
+	try {
+		localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), value }));
+	} catch {
+		// Storage can be full or blocked; the room still works without it.
+	}
 }
 
 export const storage = {
@@ -35,16 +64,34 @@ export const storage = {
 		localStorage.setItem(KEYS.displayName, name);
 	},
 
-	getJiraLinked(): string | null {
-		if (typeof window === "undefined") return null;
-		return localStorage.getItem(KEYS.jiraLinked);
+	/** Jira is linked for one room at a time, as on the server. */
+	isJiraLinked(roomId: string): boolean {
+		return read<string>(KEYS.jiraRoom) === roomId;
 	},
 
-	setJiraLinked(value: string | null): void {
-		if (value) {
-			localStorage.setItem(KEYS.jiraLinked, value);
-		} else {
-			localStorage.removeItem(KEYS.jiraLinked);
-		}
+	setJiraLinked(roomId: string): void {
+		write(KEYS.jiraRoom, roomId);
+	},
+
+	getLastRoom(): LastRoom | null {
+		return read<LastRoom>(KEYS.lastRoom);
+	},
+
+	setLastRoom(room: LastRoom): void {
+		write(KEYS.lastRoom, room);
+	},
+
+	clearLastRoom(): void {
+		if (typeof window !== "undefined") localStorage.removeItem(KEYS.lastRoom);
+	},
+
+	/** Only the latest room's tickets are kept. */
+	getQueue(roomId: string): Queue | null {
+		const saved = read<Queue & { roomId: string }>(KEYS.queue);
+		return saved?.roomId === roomId ? { tickets: saved.tickets, currentId: saved.currentId } : null;
+	},
+
+	setQueue(roomId: string, queue: Queue): void {
+		write(KEYS.queue, { roomId, ...queue });
 	},
 };

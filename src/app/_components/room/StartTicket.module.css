@@ -1,0 +1,16 @@
+.form {
+	display: flex;
+	gap: 0.6rem;
+	width: min(30rem, 100%);
+	margin-inline: auto;
+}
+
+.form button {
+	flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+	.form {
+		flex-direction: column;
+	}
+}

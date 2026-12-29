@@ -133,15 +133,15 @@
 	font-weight: 500;
 }
 
-.vote {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.3rem;
-	padding: 0.3rem 0.75rem;
-	border-radius: 999px;
-	background: var(--fill);
-	font-size: 0.8125rem;
-	font-weight: 500;
+.check {
+	display: grid;
+	place-items: center;
+	width: 1.15rem;
+	height: 1.15rem;
+	flex-shrink: 0;
+	border-radius: 5px;
+	background: var(--button);
+	color: var(--button-ink);
 }
 
 /* Keyboard: each card sits above the key that picks it */

@@ -20,7 +20,7 @@ const FAQS = [
 	},
 	{
 		q: "How does the Jira import work?",
-		a: "Link your Jira account from inside the room, then fetch tickets with any JQL query. Each one has a button that puts it to the vote.",
+		a: "Link your Jira account from inside the room, then fetch tickets with any JQL query and choose which ones to add to your list.",
 	},
 	{
 		q: "What happens to our data?",

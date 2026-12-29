@@ -1,11 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { config } from "@/lib/config";
 import { WebSocketService } from "@/lib/websocket";
 import { storage } from "@/lib/storage";
 import { JiraTicket, NO_CARD, Participant, RevealedVote, RoomState } from "@/lib/types";
 
 export type RoomStatus = "idle" | "joining" | "joined" | "disconnected";
+
+/** A request the server has not answered yet. */
+export type Pending = "reveal" | "card" | "jira";
 
 export interface UseRoom {
 	status: RoomStatus;
@@ -20,15 +24,15 @@ export interface UseRoom {
 	isOwner: boolean;
 	votingOpen: boolean;
 	revealedVotes: RevealedVote[] | null;
-	jiraTickets: JiraTicket[];
-	jiraLinked: boolean;
-	displayNameFor: (userId: string) => string;
+	jiraTickets: JiraTicket[] | null;
+	pending: Pending | null;
+	/** Set when a request went unanswered; a new object each time. */
+	failure: { request: Pending } | null;
 	join: (roomId: string, displayName: string) => void;
 	vote: (value: string) => void;
 	reveal: () => void;
 	setCard: (name: string) => void;
 	fetchJira: (jql: string) => void;
-	closeReveal: () => void;
 	leave: () => void;
 }
 
@@ -49,30 +53,76 @@ export function useRoom(): UseRoom {
 	const [selectedVote, setSelectedVote] = useState<string | null>(null);
 	const [isOwner, setIsOwner] = useState(false);
 	const [revealedVotes, setRevealedVotes] = useState<RevealedVote[] | null>(null);
-	const [jiraTickets, setJiraTickets] = useState<JiraTicket[]>([]);
-	const [jiraLinked, setJiraLinked] = useState(false);
+	const [jiraTickets, setJiraTickets] = useState<JiraTicket[] | null>(null);
+	const [pending, setPending] = useState<Pending | null>(null);
+	const [failure, setFailure] = useState<{ request: Pending } | null>(null);
+
+	// What the message handlers need to compare against, outside of React's render cycle.
+	const names = useRef(new Map<string, string>());
+	const card = useRef(NO_CARD);
+	const myVote = useRef<{ value: string; confirmed: boolean } | null>(null);
+	const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	const settle = useCallback(() => {
+		if (replyTimer.current) clearTimeout(replyTimer.current);
+		replyTimer.current = null;
+		setPending(null);
+	}, []);
 
 	useEffect(() => {
-		setJiraLinked(Boolean(storage.getJiraLinked()));
+		const service = serviceRef.current;
+		return () => {
+			service?.disconnect();
+			if (replyTimer.current) clearTimeout(replyTimer.current);
+		};
 	}, []);
 
-	const applyState = useCallback((data: RoomState) => {
-		setRoomName(data.roomName);
-		setCurrentCard(data.card || NO_CARD);
-		setCards(data.cards);
-		setParticipants(data.participants);
-		setVotedUserIds(new Set(data.votes));
-		// After a rejoin the server still holds this user's vote, so keep showing it.
-		if (!data.votes.includes(storage.getUserUUID())) {
-			setSelectedVote(null);
-		}
-		setReconnecting(false);
-		setIsOwner(data.ownerUUID === storage.getUserUUID());
-		setStatus("joined");
+	const castVote = useCallback((nextRoomId: string, value: string) => {
+		serviceRef.current?.send({
+			action: "vote",
+			roomId: nextRoomId,
+			vote: value,
+			userId: storage.getUserUUID(),
+		});
 	}, []);
+
+	const applyState = useCallback(
+		(nextRoomId: string, data: RoomState) => {
+			const me = storage.getUserUUID();
+			const nextCard = data.card || NO_CARD;
+			const sameTicket = nextCard === card.current;
+			card.current = nextCard;
+			data.participants.forEach((p) => names.current.set(p.userId, p.displayName));
+
+			setRoomName(data.roomName);
+			setCurrentCard(nextCard);
+			setCards(data.cards);
+			setParticipants(data.participants);
+			setIsOwner(data.ownerUUID === me);
+
+			// Votes on the server mean a round is running, so results from before a drop are out of date.
+			if (!sameTicket || data.votes.length > 0) setRevealedVotes(null);
+
+			const voted = new Set(data.votes);
+			const vote = myVote.current;
+			if (vote && sameTicket && !vote.confirmed && !voted.has(me)) {
+				// Cast while the connection was down, so the server never got it.
+				castVote(nextRoomId, vote.value);
+				voted.add(me);
+			} else if (!voted.has(me)) {
+				myVote.current = null;
+				setSelectedVote(null);
+			}
+			setVotedUserIds(voted);
+			setReconnecting(false);
+			setStatus("joined");
+		},
+		[castVote],
+	);
 
 	const join = useCallback(
 		(nextRoomId: string, displayName: string) => {
+			const me = storage.getUserUUID();
 			storage.setDisplayName(displayName);
 			setRoomId(nextRoomId);
 			setStatus("joining");
@@ -80,34 +130,42 @@ export function useRoom(): UseRoom {
 				onMessage: (message) => {
 					switch (message.event) {
 						case "state":
-							applyState(message.data);
+							applyState(nextRoomId, message.data);
 							break;
-						case "user-join":
+						case "user-join": {
+							const joined = message.data;
+							names.current.set(joined.userId, joined.displayName);
 							setParticipants((prev) =>
-								prev.some((p) => p.userId === message.data.userId)
-									? prev
-									: [...prev, message.data],
+								prev.some((p) => p.userId === joined.userId)
+									? prev.map((p) => (p.userId === joined.userId ? joined : p))
+									: [...prev, joined],
 							);
 							break;
+						}
 						case "user-disconnect":
+							// Their vote still counts on the server, so it stays in the voted set.
 							setParticipants((prev) => prev.filter((p) => p.userId !== message.data.userId));
-							setVotedUserIds((prev) => {
-								const next = new Set(prev);
-								next.delete(message.data.userId);
-								return next;
-							});
 							break;
 						case "vote":
+							if (message.data.userId === me && myVote.current) myVote.current.confirmed = true;
 							setVotedUserIds((prev) => new Set(prev).add(message.data.userId));
 							break;
 						case "jira":
+							settle();
 							setJiraTickets(message.data.items);
 							break;
 						case "show":
-							setRevealedVotes(message.data);
+							settle();
+							myVote.current = null;
 							setSelectedVote(null);
+							setRevealedVotes(
+								message.data.map((v) => ({ ...v, name: names.current.get(v.userId) ?? "Someone who left" })),
+							);
 							break;
 						case "card":
+							settle();
+							card.current = message.data.name;
+							myVote.current = null;
 							setCurrentCard(message.data.name);
 							setVotedUserIds(new Set());
 							setSelectedVote(null);
@@ -115,61 +173,74 @@ export function useRoom(): UseRoom {
 							break;
 					}
 				},
-				onReconnecting: () => setReconnecting(true),
+				onReconnecting: () => {
+					settle();
+					setReconnecting(true);
+				},
 				onClose: () => {
+					settle();
 					setReconnecting(false);
 					setStatus("disconnected");
 				},
 			});
 		},
-		[applyState],
+		[applyState, settle],
 	);
 
 	const vote = useCallback(
 		(value: string) => {
 			if (!roomId) return;
+			myVote.current = { value, confirmed: false };
 			setSelectedVote(value);
-			serviceRef.current?.send({
-				action: "vote",
-				roomId,
-				vote: value,
-				userId: storage.getUserUUID(),
-			});
+			setVotedUserIds((prev) => new Set(prev).add(storage.getUserUUID()));
+			castVote(roomId, value);
 		},
-		[roomId],
+		[roomId, castVote],
+	);
+
+	/** Sends a request that the server answers with an event, and gives up if it does not. */
+	const request = useCallback(
+		(kind: Pending, message: Parameters<WebSocketService["send"]>[0]) => {
+			settle();
+			if (!serviceRef.current?.send(message)) {
+				setFailure({ request: kind });
+				return;
+			}
+			setPending(kind);
+			replyTimer.current = setTimeout(() => {
+				settle();
+				setFailure({ request: kind });
+			}, config.replyTimeoutMs);
+		},
+		[settle],
 	);
 
 	const reveal = useCallback(() => {
-		if (!roomId) return;
-		serviceRef.current?.send({ action: "show", roomId });
-	}, [roomId]);
+		if (roomId) request("reveal", { action: "show", roomId });
+	}, [roomId, request]);
 
 	const setCard = useCallback(
 		(name: string) => {
-			if (!roomId) return;
-			serviceRef.current?.send({ action: "card", roomId, name });
+			if (roomId) request("card", { action: "card", roomId, name });
 		},
-		[roomId],
+		[roomId, request],
 	);
 
 	const fetchJira = useCallback(
 		(jql: string) => {
 			if (!roomId) return;
-			serviceRef.current?.send({
-				action: "jira",
-				roomId,
-				userId: storage.getUserUUID(),
-				jql,
-			});
+			setJiraTickets(null);
+			request("jira", { action: "jira", roomId, userId: storage.getUserUUID(), jql });
 		},
-		[roomId],
+		[roomId, request],
 	);
-
-	const closeReveal = useCallback(() => setRevealedVotes(null), []);
 
 	const leave = useCallback(() => {
 		serviceRef.current?.disconnect();
-		storage.setJiraLinked(null);
+		settle();
+		names.current.clear();
+		card.current = NO_CARD;
+		myVote.current = null;
 		setStatus("idle");
 		setReconnecting(false);
 		setRoomId(null);
@@ -181,18 +252,9 @@ export function useRoom(): UseRoom {
 		setSelectedVote(null);
 		setIsOwner(false);
 		setRevealedVotes(null);
-		setJiraTickets([]);
-	}, []);
-
-	const nameLookup = useMemo(() => {
-		const map: Record<string, string> = {};
-		participants.forEach((p) => {
-			map[p.userId] = p.displayName;
-		});
-		return map;
-	}, [participants]);
-
-	const displayNameFor = useCallback((userId: string) => nameLookup[userId] ?? "", [nameLookup]);
+		setJiraTickets(null);
+		setFailure(null);
+	}, [settle]);
 
 	return {
 		status,
@@ -208,14 +270,13 @@ export function useRoom(): UseRoom {
 		votingOpen: currentCard !== NO_CARD && revealedVotes === null,
 		revealedVotes,
 		jiraTickets,
-		jiraLinked,
-		displayNameFor,
+		pending,
+		failure,
 		join,
 		vote,
 		reveal,
 		setCard,
 		fetchJira,
-		closeReveal,
 		leave,
 	};
 }

@@ -2,194 +2,199 @@
 
 import { FormEvent, useState } from "react";
 import Button from "../shared/Button";
-import Spinner from "../shared/Spinner";
-import { useToast } from "../shared/Toast";
-import { cardPresets } from "@/lib/config";
+import { cardPresets, parseRoomId } from "@/lib/config";
+import { LastRoom } from "@/lib/types";
+import field from "../shared/Field.module.css";
 import style from "./SetupPanel.module.css";
 
 interface Props {
-	defaultRoomId: string;
+	/** Set when someone arrives from an invite link. */
+	invitedTo: string;
 	defaultName: string;
-	onCreate: (roomName: string, cards: string[]) => Promise<string>;
+	lastRoom: LastRoom | null;
+	onCreate: (roomName: string, cards: string[], displayName: string) => Promise<void>;
 	onJoin: (roomId: string, displayName: string) => Promise<void>;
 }
 
-type Tab = "create" | "join";
-
 const DECKS = [
-	{ label: "Fibonacci", value: cardPresets.fibonacci.join(", ") },
-	{ label: "T-shirt sizes", value: cardPresets.tShirt.join(", ") },
+	{ id: "fibonacci", label: "Fibonacci", cards: cardPresets.fibonacci },
+	{ id: "tShirt", label: "T-shirt sizes", cards: cardPresets.tShirt },
+	{ id: "custom", label: "Your own", cards: null },
 ];
 
 const PREVIEW_LIMIT = 13;
 
-const parseCards = (raw: string) =>
-	raw
-		.split(",")
-		.map((c) => c.trim())
-		.filter(Boolean);
+/** Splits on commas and drops repeats, because two identical cards cannot be told apart. */
+const parseCards = (raw: string) => [...new Set(raw.split(",").map((c) => c.trim()).filter(Boolean))];
 
-export default function SetupPanel({ defaultRoomId, defaultName, onCreate, onJoin }: Props) {
-	const { notify } = useToast();
-	const [tab, setTab] = useState<Tab>(defaultRoomId ? "join" : "create");
-	const [roomName, setRoomName] = useState("");
-	const [cardsText, setCardsText] = useState(cardPresets.fibonacci.join(", "));
-	const [joinRoomId, setJoinRoomId] = useState(defaultRoomId);
+export default function SetupPanel({ invitedTo, defaultName, lastRoom, onCreate, onJoin }: Props) {
+	const [mode, setMode] = useState<"create" | "join">(invitedTo ? "join" : "create");
 	const [displayName, setDisplayName] = useState(defaultName);
-	const [creating, setCreating] = useState(false);
-	const [joining, setJoining] = useState(false);
+	const [roomName, setRoomName] = useState("");
+	const [deckId, setDeckId] = useState("fibonacci");
+	const [custom, setCustom] = useState("");
+	const [link, setLink] = useState(invitedTo);
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 
-	const deck = parseCards(cardsText);
+	const invited = invitedTo !== "" && link === invitedTo;
+	const cards = DECKS.find((d) => d.id === deckId)?.cards ?? parseCards(custom);
+	const ready =
+		displayName.trim() !== "" && (mode === "join" ? link.trim() !== "" : roomName.trim() !== "" && cards.length > 1);
 
-	async function handleCreate(event: FormEvent) {
-		event.preventDefault();
-		if (!roomName.trim() || deck.length === 0) {
-			notify("Add a room name and at least one card", "error");
-			return;
-		}
-		setCreating(true);
+	async function run(action: () => Promise<void>) {
+		setBusy(true);
+		setError(null);
 		try {
-			const newRoomId = await onCreate(roomName.trim(), deck);
-			setJoinRoomId(newRoomId);
-			setTab("join");
-			if (displayName.trim()) {
-				await onJoin(newRoomId, displayName.trim());
-			} else {
-				notify("Room created, add your name to join", "success");
-			}
-		} catch (error) {
-			notify(error instanceof Error ? error.message : "Could not create room", "error");
-		} finally {
-			setCreating(false);
+			await action();
+		} catch (problem) {
+			setError(problem instanceof Error ? problem.message : "Something went wrong. Please try again.");
+			setBusy(false);
 		}
 	}
 
-	async function handleJoin(event: FormEvent) {
+	function submit(event: FormEvent) {
 		event.preventDefault();
-		if (!joinRoomId.trim() || !displayName.trim()) {
-			notify("Enter a room ID and your name", "error");
-			return;
-		}
-		setJoining(true);
-		try {
-			await onJoin(joinRoomId.trim(), displayName.trim());
-		} catch (error) {
-			notify(error instanceof Error ? error.message : "Could not join room", "error");
-		} finally {
-			setJoining(false);
-		}
+		const name = displayName.trim();
+		void run(() =>
+			mode === "join" ? onJoin(parseRoomId(link), name) : onCreate(roomName.trim(), cards, name),
+		);
+	}
+
+	function switchTo(nextMode: "create" | "join") {
+		setMode(nextMode);
+		setError(null);
+		if (nextMode === "join" && !invitedTo) setLink("");
 	}
 
 	return (
 		<div className={style.wrap}>
-			<header className={style.head}>
-				<h1 className={style.title}>{tab === "create" ? "Create a room." : "Join a room."}</h1>
-				<p className={style.sub}>
-					{tab === "create" ? "Name it, pick a deck, share the link." : "All you need is a display name."}
-				</p>
-			</header>
+			<h1 className={style.title}>
+				{mode === "create" ? "Create a room" : invited ? "You're invited" : "Join a room"}
+			</h1>
+			<p className={style.sub}>
+				{mode === "create"
+					? "You'll get a link to share with your team."
+					: invited
+						? "Add your name to take a seat."
+						: "Paste the link your team shared."}
+			</p>
 
-			<div className={`sheet ${style.card}`}>
-				<div className={style.tabs} role="tablist">
-					<button
-						type="button"
-						role="tab"
-						aria-selected={tab === "create"}
-						className={`${style.tab} ${tab === "create" ? style.active : ""}`}
-						onClick={() => setTab("create")}
-					>
-						Create room
-					</button>
-					<button
-						type="button"
-						role="tab"
-						aria-selected={tab === "join"}
-						className={`${style.tab} ${tab === "join" ? style.active : ""}`}
-						onClick={() => setTab("join")}
-					>
-						Join room
-					</button>
-				</div>
+			{mode === "create" && lastRoom && (
+				<button
+					type="button"
+					className={style.rejoin}
+					disabled={busy}
+					onClick={() =>
+						defaultName ? void run(() => onJoin(lastRoom.roomId, defaultName)) : (setLink(lastRoom.roomId), setMode("join"))
+					}
+				>
+					<span>
+						Go back to <strong>{lastRoom.roomName}</strong>
+					</span>
+					<span className={style.rejoinAction}>Rejoin</span>
+				</button>
+			)}
 
-				{tab === "create" ? (
-					<form className={style.form} onSubmit={handleCreate}>
-						<label className={style.field}>
-							<span className={style.label}>Room name</span>
-							<input
-								className={style.input}
-								value={roomName}
-								onChange={(e) => setRoomName(e.target.value)}
-								placeholder="Sprint 24 estimation"
-								autoFocus
-							/>
-						</label>
-						<label className={style.field}>
-							<span className={style.label}>Estimation values</span>
-							<input
-								className={style.input}
-								value={cardsText}
-								onChange={(e) => setCardsText(e.target.value)}
-								placeholder="0, 1, 2, 3, 5, 8, 13"
-							/>
-						</label>
-						<div className={style.presets}>
-							{DECKS.map((preset) => {
-								const active = deck.join(", ") === preset.value;
-								return (
-									<button
-										key={preset.label}
-										type="button"
-										aria-pressed={active}
-										className={`${style.preset} ${active ? style.presetActive : ""}`}
-										onClick={() => setCardsText(preset.value)}
-									>
-										{preset.label}
-									</button>
-								);
-							})}
-						</div>
-						{deck.length > 0 && (
-							<div className={style.preview} aria-hidden="true">
-								{deck.slice(0, PREVIEW_LIMIT).map((value, index) => (
-									<span key={`${index}-${value}`} className={style.previewCard}>
-										{value}
-									</span>
-								))}
-								{deck.length > PREVIEW_LIMIT && (
-									<span className={style.previewMore}>+{deck.length - PREVIEW_LIMIT} more</span>
-								)}
-							</div>
-						)}
-						<Button type="submit" size="lg" disabled={creating} className={style.submit}>
-							{creating ? <Spinner label="Creating" /> : "Create room"}
-						</Button>
-					</form>
-				) : (
-					<form className={style.form} onSubmit={handleJoin}>
-						<label className={style.field}>
-							<span className={style.label}>Room ID</span>
-							<input
-								className={style.input}
-								value={joinRoomId}
-								onChange={(e) => setJoinRoomId(e.target.value)}
-								placeholder="Paste the room ID"
-							/>
-						</label>
-						<label className={style.field}>
-							<span className={style.label}>Your name</span>
-							<input
-								className={style.input}
-								value={displayName}
-								onChange={(e) => setDisplayName(e.target.value)}
-								placeholder="Alex"
-							/>
-						</label>
-						<Button type="submit" size="lg" disabled={joining} className={style.submit}>
-							{joining ? <Spinner label="Joining" /> : "Join room"}
-						</Button>
-					</form>
+			<form className={`sheet ${style.card}`} onSubmit={submit}>
+				{mode === "join" && !invited && (
+					<label className={field.field}>
+						<span className={field.label}>Room link</span>
+						<input
+							className={field.input}
+							value={link}
+							onChange={(event) => setLink(event.target.value)}
+							placeholder="Paste the link or room ID"
+							autoComplete="off"
+							autoFocus
+						/>
+					</label>
 				)}
-			</div>
+
+				<label className={field.field}>
+					<span className={field.label}>Your name</span>
+					<input
+						className={field.input}
+						value={displayName}
+						onChange={(event) => setDisplayName(event.target.value)}
+						placeholder="Alex"
+						maxLength={40}
+						autoComplete="given-name"
+						autoFocus={mode === "create" ? !defaultName : invited}
+					/>
+				</label>
+
+				{mode === "create" && (
+					<>
+						<label className={field.field}>
+							<span className={field.label}>Room name</span>
+							<input
+								className={field.input}
+								value={roomName}
+								onChange={(event) => setRoomName(event.target.value)}
+								placeholder="Sprint 24 planning"
+								maxLength={80}
+								autoComplete="off"
+								autoFocus={Boolean(defaultName)}
+							/>
+						</label>
+
+						<fieldset className={style.decks}>
+							<legend className={field.label}>Cards</legend>
+							<div className={style.options}>
+								{DECKS.map((deck) => (
+									<label key={deck.id} className={style.option}>
+										<input
+											type="radio"
+											name="deck"
+											className="srOnly"
+											checked={deckId === deck.id}
+											onChange={() => setDeckId(deck.id)}
+										/>
+										{deck.label}
+									</label>
+								))}
+							</div>
+							{deckId === "custom" && (
+								<input
+									className={field.input}
+									value={custom}
+									onChange={(event) => setCustom(event.target.value)}
+									placeholder="Values separated by commas: 1, 2, 4, 8"
+									aria-label="Card values, separated by commas"
+									autoComplete="off"
+									autoFocus
+								/>
+							)}
+							{cards.length > 0 && (
+								<div className={style.preview} aria-hidden="true">
+									{cards.slice(0, PREVIEW_LIMIT).map((value) => (
+										<span key={value}>{value}</span>
+									))}
+									{cards.length > PREVIEW_LIMIT && <em>and {cards.length - PREVIEW_LIMIT} more</em>}
+								</div>
+							)}
+						</fieldset>
+					</>
+				)}
+
+				{error && (
+					<p className={field.error} role="alert">
+						{error}
+					</p>
+				)}
+
+				<Button type="submit" size="lg" disabled={busy || !ready}>
+					{mode === "create" ? (busy ? "Creating" : "Create room") : busy ? "Joining" : "Join room"}
+				</Button>
+			</form>
+
+			<p className={style.swap}>
+				{mode === "create" ? "Have an invite link?" : "Need your own room?"}{" "}
+				<button type="button" onClick={() => switchTo(mode === "create" ? "join" : "create")}>
+					{mode === "create" ? "Join a room" : "Create one"}
+				</button>
+			</p>
 		</div>
 	);
 }

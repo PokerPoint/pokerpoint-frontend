@@ -1,4 +1,4 @@
-import Mark from "../shared/Mark";
+import Mark from "./Mark";
 import style from "./PlayingCard.module.css";
 
 /**

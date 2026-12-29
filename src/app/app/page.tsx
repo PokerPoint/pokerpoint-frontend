@@ -1,69 +1,98 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AppHeader from "../_components/room/AppHeader";
 import SetupPanel from "../_components/room/SetupPanel";
 import RoomSession from "../_components/room/RoomSession";
+import Button from "../_components/shared/Button";
 import Spinner from "../_components/shared/Spinner";
-import { useToast } from "../_components/shared/Toast";
 import { useRoom } from "@/hooks/useRoom";
 import { storage } from "@/lib/storage";
 import { createRoom, roomExists } from "@/lib/api";
+import { LastRoom } from "@/lib/types";
 import style from "./page.module.css";
+
+interface Entry {
+	invitedTo: string;
+	name: string;
+	lastRoom: LastRoom | null;
+}
+
+const APP_PATH = "/app/";
 
 export default function AppPage() {
 	const room = useRoom();
-	const { notify } = useToast();
-	const [defaults, setDefaults] = useState({ roomId: "", name: "" });
-	const [ready, setReady] = useState(false);
+	const { join, leave, roomId, roomName, status } = room;
+	// What the setup screen starts from. Null until the browser has been asked.
+	const [entry, setEntry] = useState<Entry | null>(null);
+	const [fromJira, setFromJira] = useState(false);
+	const [problem, setProblem] = useState<string | null>(null);
 	const started = useRef(false);
+
+	const enter = useCallback(
+		(nextRoomId: string, name: string) => {
+			window.history.replaceState(null, "", `${APP_PATH}?roomId=${encodeURIComponent(nextRoomId)}`);
+			join(nextRoomId, name);
+		},
+		[join],
+	);
+
+	const checkAndEnter = useCallback(
+		async (nextRoomId: string, name: string) => {
+			if (!(await roomExists(nextRoomId))) {
+				if (storage.getLastRoom()?.roomId === nextRoomId) storage.clearLastRoom();
+				throw new Error("That room does not exist. Rooms close 8 hours after they are created.");
+			}
+			enter(nextRoomId, name);
+		},
+		[enter],
+	);
 
 	useEffect(() => {
 		if (started.current) return;
 		started.current = true;
 
-		const params = new URLSearchParams(window.location.search);
-		const jira = params.get("jira");
-		storage.setJiraLinked(jira ? jira : null);
-
-		const rid = params.get("roomId") ?? "";
-		const name = storage.getDisplayName();
-		setDefaults({ roomId: rid, name });
-		setReady(true);
-
-		if (rid && name) {
-			attemptJoin(rid, name).catch((error) => {
-				notify(error instanceof Error ? error.message : "Could not rejoin room", "error");
-			});
+		async function open() {
+			const params = new URLSearchParams(window.location.search);
+			const invitedTo = params.get("roomId") ?? "";
+			const name = storage.getDisplayName();
+			if (invitedTo && params.get("jira")) {
+				storage.setJiraLinked(invitedTo);
+				setFromJira(true);
+			}
+			if (invitedTo && name) {
+				try {
+					await checkAndEnter(invitedTo, name);
+				} catch (error) {
+					setProblem(error instanceof Error ? error.message : "Could not join the room.");
+				}
+			}
+			setEntry({ invitedTo, name, lastRoom: storage.getLastRoom() });
 		}
-	}, [room.join]);
+		void open();
+	}, [checkAndEnter]);
 
 	useEffect(() => {
-		if (room.status === "disconnected") {
-			notify("You were disconnected from the room", "error");
-			room.leave();
-		}
-	}, [room.status, room.leave, notify]);
+		if (status === "joined" && roomId) storage.setLastRoom({ roomId, roomName });
+	}, [status, roomId, roomName]);
 
-	async function attemptJoin(roomId: string, displayName: string) {
-		const exists = await roomExists(roomId);
-		if (!exists) {
-			throw new Error("That room does not exist");
-		}
-		window.history.replaceState(null, "", `/app/?roomId=${encodeURIComponent(roomId)}`);
-		room.join(roomId, displayName);
+	async function handleCreate(name: string, cards: string[], displayName: string) {
+		const created = await createRoom(name, cards, storage.getUserUUID());
+		enter(created.roomId, displayName);
 	}
 
-	async function handleCreate(roomName: string, cards: string[]): Promise<string> {
-		const result = await createRoom(roomName, cards, storage.getUserUUID());
-		window.history.replaceState(null, "", `/app/?roomId=${encodeURIComponent(result.roomId)}`);
-		return result.roomId;
+	function handleLeave() {
+		leave();
+		window.history.replaceState(null, "", APP_PATH);
+		setFromJira(false);
+		setProblem(null);
+		setEntry({ invitedTo: "", name: storage.getDisplayName(), lastRoom: storage.getLastRoom() });
 	}
 
-	if (room.status === "joined") {
+	if (status === "joined" && roomId) {
 		return (
-			<div className={style.app}>
-				<RoomSession room={room} />
+			<div className={style.app} data-room>
+				<RoomSession key={roomId} room={room} roomId={roomId} startWithJira={fromJira} onLeave={handleLeave} />
 			</div>
 		);
 	}
@@ -71,22 +100,50 @@ export default function AppPage() {
 	return (
 		<div className={style.app}>
 			<AppHeader />
-			{room.status === "joining" ? (
-				<div className={style.loading}>
-					<Spinner label="Joining room" />
-				</div>
-			) : (
-				ready && (
-					<main className={`container ${style.setup}`}>
-						<SetupPanel
-							defaultRoomId={defaults.roomId}
-							defaultName={defaults.name}
-							onCreate={handleCreate}
-							onJoin={attemptJoin}
-						/>
-					</main>
-				)
-			)}
+			<main className={`container ${style.main}`}>
+				{status === "disconnected" && roomId ? (
+					<div className={style.message}>
+						<h1>The connection dropped</h1>
+						<p>We tried for a few minutes and could not get back in. The room may still be open.</p>
+						<div className={style.actions}>
+							<Button variant="subtle" size="lg" onClick={handleLeave}>
+								Leave
+							</Button>
+							<Button size="lg" onClick={() => join(roomId, storage.getDisplayName())}>
+								Rejoin
+							</Button>
+						</div>
+					</div>
+				) : status === "joining" || !entry ? (
+					<div className={style.message} role="status">
+						<Spinner label={room.reconnecting ? "Still trying to connect" : status === "joining" ? "Joining the room" : undefined} />
+						{room.reconnecting && (
+							<Button variant="subtle" onClick={handleLeave}>
+								Cancel
+							</Button>
+						)}
+					</div>
+				) : problem ? (
+					<div className={style.message}>
+						<h1>Could not join</h1>
+						<p>{problem}</p>
+						<div className={style.actions}>
+							<Button size="lg" onClick={handleLeave}>
+								Create a new room
+							</Button>
+						</div>
+					</div>
+				) : (
+					<SetupPanel
+						key={entry.invitedTo}
+						invitedTo={entry.invitedTo}
+						defaultName={entry.name}
+						lastRoom={entry.lastRoom}
+						onCreate={handleCreate}
+						onJoin={checkAndEnter}
+					/>
+				)}
+			</main>
 		</div>
 	);
 }

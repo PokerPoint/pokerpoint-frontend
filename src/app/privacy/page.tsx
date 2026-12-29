@@ -44,6 +44,11 @@ export default function PrivacyPage() {
 				display name, and your analytics cookie consent choice. This data is stored only in your
 				browser and never sent to our servers.
 			</p>
+			<p>
+				So that you can pick up where you left off, your browser also remembers the last room you
+				joined and, if you run a room, its ticket list and saved estimates. These are discarded after
+				8 hours. A ticket's title is sent to the room when you put it to the vote.
+			</p>
 
 			<h2>5. Analytics and cookies</h2>
 			<p>

@@ -76,49 +76,22 @@
 	font-weight: 500;
 }
 
-.deskGrid {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 290px;
-	gap: 20px;
-	align-items: start;
-	padding: 28px 32px;
+.play {
+	display: flex;
+	flex-direction: column;
+	gap: 40px;
+	padding: 44px 32px;
+	text-align: center;
 }
 
-.board {
-	padding: 36px;
-}
-
-.next {
-	margin-top: 20px;
-	padding: 24px 36px;
-}
-
-.next p {
-	padding-block: 0.8rem;
-	font-size: 0.9375rem;
-}
-
-.next p + p {
-	border-top: 1px solid var(--line);
-}
-
-.next .nextTitle {
-	padding-top: 0;
-	font-weight: 600;
-}
-
-.team {
-	padding: 24px;
-}
-
-.label {
-	font-size: 0.9375rem;
+.label,
+.count {
 	color: var(--ink-faint);
 }
 
 .ticket {
-	margin: 0.2rem 0 1.75rem;
-	font-size: 2.4rem;
+	margin-top: 0.2rem;
+	font-size: 2.5rem;
 	font-weight: 600;
 	line-height: 1.1;
 	letter-spacing: -0.02em;

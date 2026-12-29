@@ -43,10 +43,11 @@ export class WebSocketService {
 		this.open();
 	}
 
-	send(message: OutgoingMessage): void {
-		if (this.socket?.readyState === WebSocket.OPEN) {
-			this.socket.send(JSON.stringify(message));
-		}
+	/** Returns false when there is no open connection to send on. */
+	send(message: OutgoingMessage): boolean {
+		if (this.socket?.readyState !== WebSocket.OPEN) return false;
+		this.socket.send(JSON.stringify(message));
+		return true;
 	}
 
 	disconnect(): void {

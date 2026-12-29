@@ -1,0 +1,86 @@
+/* One row that scrolls sideways if the deck is long, and centres if it is not. */
+.hand {
+	display: flex;
+	gap: 0.6rem;
+	margin-inline: auto;
+	max-width: 100%;
+	padding: 0.9rem 0.25rem 0.75rem;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.card {
+	position: relative;
+	flex: 0 0 auto;
+	display: grid;
+	place-items: center;
+	min-width: 4.25rem;
+	height: 5.75rem;
+	padding-inline: 0.6rem;
+	border: none;
+	border-radius: 13px;
+	background: var(--surface);
+	box-shadow: 0 0 0 1px var(--line), 0 2px 5px rgb(0 0 0 / 0.05);
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	transition: transform 0.3s var(--ease-spring), background-color 0.2s var(--ease), color 0.2s var(--ease),
+		box-shadow 0.2s var(--ease);
+}
+
+:global(.dark) .card {
+	background: var(--surface-2);
+}
+
+.card:hover {
+	transform: translateY(-4px);
+}
+
+.card:active {
+	transform: scale(0.96);
+}
+
+.card.selected {
+	background: var(--accent);
+	color: var(--accent-contrast);
+	transform: translateY(-8px);
+	box-shadow: 0 12px 20px -12px rgb(0 0 0 / 0.5);
+}
+
+.key {
+	position: absolute;
+	top: 0.35rem;
+	right: 0.5rem;
+	font-size: 0.6875rem;
+	font-weight: 500;
+	letter-spacing: 0;
+	color: var(--ink-faint);
+}
+
+.selected .key {
+	color: inherit;
+}
+
+@media (hover: none) {
+	.key {
+		display: none;
+	}
+}
+
+@media (max-width: 599px) {
+	.hand {
+		gap: 0.35rem;
+		width: 100%;
+		justify-content: safe center;
+	}
+
+	.card {
+		/* Seven cards, the usual deck, fit across a small phone. */
+		flex: 1 0 2.6rem;
+		max-width: 3.75rem;
+		min-width: 0;
+		padding-inline: 0.25rem;
+		height: 4.5rem;
+		font-size: 1.25rem;
+	}
+}

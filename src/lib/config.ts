@@ -14,6 +14,8 @@ export const config = {
 		joinTimeoutMs: 15000,
 	},
 	copyResetDelayMs: 2000,
+	// The server takes a second or two to answer; past this it is not going to.
+	replyTimeoutMs: 10000,
 };
 
 export const cardPresets = {
@@ -31,6 +33,16 @@ export const site = {
 
 export function canonicalRoomUrl(roomId: string): string {
 	return `${site.url}/app/?roomId=${encodeURIComponent(roomId)}`;
+}
+
+/** Accepts a room link or a bare room ID. */
+export function parseRoomId(input: string): string {
+	const text = input.trim();
+	try {
+		return new URL(text).searchParams.get("roomId") ?? text;
+	} catch {
+		return text;
+	}
 }
 
 export function roomUrl(roomId: string): string {

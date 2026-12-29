@@ -12,9 +12,30 @@ export interface RoomState {
 	votes: string[];
 }
 
-export interface RevealedVote {
+export interface Vote {
 	userId: string;
 	vote: string;
+}
+
+/** A vote with the voter's name kept alongside, so it survives them leaving the room. */
+export interface RevealedVote extends Vote {
+	name: string;
+}
+
+export interface Ticket {
+	id: string;
+	text: string;
+	estimate: string | null;
+}
+
+export interface Queue {
+	tickets: Ticket[];
+	currentId: string | null;
+}
+
+export interface LastRoom {
+	roomId: string;
+	roomName: string;
 }
 
 export interface JiraTicket {
@@ -28,7 +49,7 @@ export type IncomingMessage =
 	| { event: "user-disconnect"; data: { userId: string } }
 	| { event: "vote"; data: { userId: string } }
 	| { event: "jira"; data: { items: JiraTicket[] } }
-	| { event: "show"; data: RevealedVote[] }
+	| { event: "show"; data: Vote[] }
 	| { event: "card"; data: { name: string } };
 
 export type OutgoingMessage =
