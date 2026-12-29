@@ -1,148 +1,115 @@
-"use client";
-
+import { CSSProperties, ReactNode } from "react";
+import { Check, Link2 } from "lucide-react";
 import Reveal from "../shared/Reveal";
-import VotingCards from "../room/VotingCards";
-import ParticipantList from "../room/ParticipantList";
-import RevealResults from "../room/RevealResults";
-import RoomShare from "../room/RoomShare";
-import { NO_CARD, Participant, RevealedVote } from "@/lib/types";
+import section from "./Section.module.css";
 import style from "./HowItWorks.module.css";
 
-const PEOPLE: Participant[] = [
-	{ userId: "u-alex", displayName: "Alex" },
-	{ userId: "u-mara", displayName: "Mara" },
-	{ userId: "u-sam", displayName: "Sam" },
-	{ userId: "u-jin", displayName: "Jin" },
-];
+const later = (ms: number) => ({ "--t": `${ms}ms` }) as CSSProperties;
 
-const CARDS = ["0", "1", "2", "3", "5", "8", "13"];
-
-const REVEAL: RevealedVote[] = [
-	{ userId: "u-alex", vote: "5" },
-	{ userId: "u-mara", vote: "5" },
-	{ userId: "u-sam", vote: "8" },
-	{ userId: "u-jin", vote: "3" },
-];
-
-const EMPTY = new Set<string>();
-const VOTED = new Set(["u-alex", "u-mara", "u-sam"]);
-const noop = () => {};
-const nameFor = (id: string) => PEOPLE.find((p) => p.userId === id)?.displayName ?? "";
-
-type Kind = "create" | "share" | "vote" | "reveal";
-
-const STEPS: { title: string; body: string; status: string; kind: Kind }[] = [
+const STEPS: { title: string; body: string; visual: ReactNode }[] = [
 	{
 		title: "Create a room",
 		body: "Name the session and pick a deck. Your room is ready instantly with a link to share.",
-		status: "Room created",
-		kind: "create",
+		visual: (
+			<div className={style.card}>
+				<p className={style.cardTitle}>Sprint 24 planning</p>
+				<div className={style.miniDeck}>
+					{["1", "2", "3", "5", "8"].map((value, index) => (
+						<span key={value} className={style.pop} style={later(200 + index * 110)}>
+							{value}
+						</span>
+					))}
+				</div>
+			</div>
+		),
 	},
 	{
 		title: "Share the link",
 		body: "Teammates open the link and join with just a display name. No accounts, no installs.",
-		status: "Team joining",
-		kind: "share",
+		visual: (
+			<div className={style.card}>
+				<p className={style.linkRow}>
+					<Link2 size={15} /> pokerpoint.co.uk/app
+				</p>
+				<div className={style.people}>
+					{["A", "M", "S", "J"].map((initial, index) => (
+						<span key={initial} className={style.pop} style={later(300 + index * 220)}>
+							{initial}
+						</span>
+					))}
+				</div>
+			</div>
+		),
 	},
 	{
-		title: "Vote in real time",
+		title: "Vote together",
 		body: "Set the ticket and everyone picks a card. You see who has voted the moment they do.",
-		status: "Voting open",
-		kind: "vote",
+		visual: (
+			<ul className={`${style.card} ${style.voters}`}>
+				{["Alex", "Mara", "Sam"].map((name, index) => (
+					<li key={name}>
+						{name}
+						<span className={style.tick}>
+							<span className={`${style.tickDone} ${style.pop}`} style={later(400 + index * 420)}>
+								<Check size={12} strokeWidth={3} />
+							</span>
+						</span>
+					</li>
+				))}
+			</ul>
+		),
 	},
 	{
 		title: "Reveal and align",
 		body: "Flip the cards to see the spread and the average, discuss outliers and lock it in.",
-		status: "Estimate agreed",
-		kind: "reveal",
+		visual: (
+			<div className={`${style.card} ${style.result}`}>
+				<span className={`${style.big} ${style.pop}`} style={later(300)}>
+					5
+				</span>
+				<span className={style.meter}>
+					<span style={later(500)} />
+				</span>
+				<span className={style.agreed}>Most picked</span>
+			</div>
+		),
 	},
 ];
 
-function Frame({ status, children }: { status: string; children: React.ReactNode }) {
-	return (
-		<div className={style.frame}>
-			<div className={style.frameHead}>
-				<span className={style.roomName}>Sprint 24 planning</span>
-				<span className={style.statusPill}>{status}</span>
-			</div>
-			{children}
-		</div>
-	);
-}
-
-function StepVisual({ kind }: { kind: Kind }) {
-	if (kind === "create") {
-		return (
-			<Frame status="Room created">
-				<RoomShare roomId="PP-4F2A9" />
-				<VotingCards
-					cards={CARDS}
-					selectedVote={null}
-					votingOpen={false}
-					currentCard={NO_CARD}
-					onVote={noop}
-				/>
-			</Frame>
-		);
-	}
-	if (kind === "share") {
-		return (
-			<Frame status="Team joining">
-				<RoomShare roomId="PP-4F2A9" />
-				<ParticipantList participants={PEOPLE} votedUserIds={EMPTY} votingOpen={false} />
-			</Frame>
-		);
-	}
-	if (kind === "vote") {
-		return (
-			<Frame status="Voting open">
-				<div className={style.voteGrid}>
-					<VotingCards
-						cards={CARDS}
-						selectedVote="5"
-						votingOpen
-						currentCard="PROJ-128 Checkout refactor"
-						onVote={noop}
-					/>
-					<ParticipantList participants={PEOPLE} votedUserIds={VOTED} votingOpen />
-				</div>
-			</Frame>
-		);
-	}
-	return (
-		<Frame status="Estimate agreed">
-			<RevealResults votes={REVEAL} displayNameFor={nameFor} />
-		</Frame>
-	);
-}
-
 export default function HowItWorks() {
 	return (
-		<section id="how" className={style.wrap}>
-			<div className={`container ${style.section}`}>
-				<Reveal className={style.head}>
-					<span className="eyebrow">How it works</span>
-					<h2 className={style.title}>From backlog to estimate in four steps</h2>
-					<p className={style.sub}>
-						No setup and no accounts. Go from a ticket to an agreed estimate in minutes.
-					</p>
-				</Reveal>
+		<section id="how" className={section.page}>
+			<div className={`container ${section.section}`}>
+				<div className={section.split}>
+					<Reveal variant="blur">
+						<h2 className={section.heading}>
+							From backlog
+							<br />
+							to estimate.
+						</h2>
+					</Reveal>
+					<Reveal delay={120}>
+						<p className={section.lead}>Four steps, no setup and no accounts.</p>
+					</Reveal>
+				</div>
 
-				<ol className={style.timeline}>
+				<ol className={style.steps}>
 					{STEPS.map((step, index) => (
 						<Reveal as="li" key={step.title} className={style.step}>
-							<div className={style.marker}>
-								<span className={style.num}>{String(index + 1).padStart(2, "0")}</span>
+							<div className={style.track} aria-hidden="true">
+								<span className={style.node}>{index + 1}</span>
+								{index < STEPS.length - 1 && (
+									<span className={style.line}>
+										<span />
+									</span>
+								)}
 							</div>
-							<div className={style.content}>
-								<span className={style.stepLabel}>
-									Step {String(index + 1).padStart(2, "0")} <span className={style.stepOf}>/ 04</span>
-								</span>
-								<h3 className={style.stepTitle}>{step.title}</h3>
-								<p className={style.stepBody}>{step.body}</p>
-								<div className={style.visual}>
-									<StepVisual kind={step.kind} />
+							<div className={style.tile}>
+								<div className={style.visual} aria-hidden="true">
+									{step.visual}
 								</div>
+								<h3 className={style.title}>{step.title}</h3>
+								<p className={style.body}>{step.body}</p>
 							</div>
 						</Reveal>
 					))}

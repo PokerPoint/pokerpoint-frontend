@@ -1,4 +1,4 @@
-import { Check, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import { Participant } from "@/lib/types";
 import style from "./ParticipantList.module.css";
 
@@ -14,10 +14,9 @@ export default function ParticipantList({ participants, votedUserIds, votingOpen
 	return (
 		<aside className={style.panel}>
 			<header className={style.head}>
-				<span className={style.title}>
-					<Users size={17} />
+				<h2 className={style.title}>
 					Team
-				</span>
+				</h2>
 				{votingOpen && (
 					<span className={style.count}>
 						{votedCount}/{participants.length} voted
@@ -29,11 +28,12 @@ export default function ParticipantList({ participants, votedUserIds, votingOpen
 					const voted = votedUserIds.has(p.userId);
 					return (
 						<li key={p.userId} className={style.row}>
-							<span className={style.avatar}>{p.displayName.charAt(0).toUpperCase()}</span>
+							<span className={style.avatar} aria-hidden="true">{p.displayName.charAt(0).toUpperCase()}</span>
 							<span className={style.name}>{p.displayName}</span>
 							{votingOpen && (
 								<span className={`${style.status} ${voted ? style.done : ""}`}>
-									{voted ? <Check size={15} /> : null}
+									{voted && <Check size={13} strokeWidth={3} aria-hidden="true" />}
+									<span className="srOnly">{voted ? "Voted" : "Not voted yet"}</span>
 								</span>
 							)}
 						</li>

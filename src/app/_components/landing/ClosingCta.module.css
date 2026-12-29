@@ -1,0 +1,56 @@
+.section {
+	padding: 0 0.75rem 4rem;
+	background: var(--page);
+}
+
+.panel {
+	position: relative;
+	max-width: 76rem;
+	margin-inline: auto;
+	padding: clamp(4.5rem, 10vw, 7rem) 1.5rem;
+	border-radius: var(--radius-2xl);
+	text-align: center;
+	overflow: hidden;
+}
+
+.blob {
+	position: absolute;
+	top: -30%;
+	left: 10%;
+	width: 24rem;
+	aspect-ratio: 1;
+	border-radius: 999px;
+	background: var(--blob-1);
+	filter: blur(64px);
+	pointer-events: none;
+	animation: drift 16s ease-in-out infinite alternate;
+}
+
+.title,
+.sub,
+.button {
+	position: relative;
+}
+
+.title {
+	font-size: clamp(2.5rem, 6.6vw, 4.5rem);
+	letter-spacing: -0.04em;
+}
+
+.sub {
+	margin-block: 1rem 2rem;
+	font-size: 1.25rem;
+	color: var(--ink-dim);
+}
+
+@keyframes drift {
+	to {
+		transform: translate3d(60%, 20%, 0) scale(1.15);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.blob {
+		animation: none;
+	}
+}

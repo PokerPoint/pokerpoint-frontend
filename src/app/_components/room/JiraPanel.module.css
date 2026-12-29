@@ -1,98 +1,99 @@
 .panel {
 	display: flex;
 	flex-direction: column;
-	gap: 0.7rem;
+	gap: 0.8rem;
 }
 
 .title {
-	font-family: var(--font-mono);
-	font-size: 0.72rem;
-	font-weight: 600;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--ink-faint);
+	font-size: 0.9375rem;
+	letter-spacing: -0.011em;
 }
 
 .sub {
-	font-size: 0.86rem;
-	color: var(--ink-dim);
-	margin-top: -0.3rem;
+	font-size: 0.875rem;
+	color: var(--ink-faint);
+	margin-top: -0.5rem;
 }
 
 .link {
 	align-self: flex-start;
-	margin-top: 0.3rem;
 }
 
 .row {
 	display: flex;
+	align-items: center;
 	gap: 0.6rem;
 }
 
 .input {
 	flex: 1;
 	min-width: 0;
-	padding: 0.8rem 1rem;
+	padding: 0.65rem 0.9rem;
 	border-radius: var(--radius-sm);
 	border: 1px solid var(--line-strong);
-	background: var(--surface-2);
-	font-size: 0.9rem;
-	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	background: var(--field-bg);
+	font-size: 1rem;
+	transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.input::placeholder {
+	color: var(--ink-faint);
 }
 
 .input:focus {
 	outline: none;
-	border-color: var(--accent);
-	box-shadow: 0 0 0 3px var(--accent-soft);
+	border-color: var(--accent-bright);
+	background: var(--field-focus);
+	box-shadow: 0 0 0 4px var(--accent-ring);
 }
 
 .list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: 0.4rem;
 	list-style: none;
-	margin-top: 0.4rem;
+	margin-top: 0.3rem;
 }
 
 .ticket {
 	display: flex;
 	align-items: center;
-	gap: 0.8rem;
-	padding: 0.7rem 0.85rem;
+	gap: 0.75rem;
+	padding: 0.45rem 0.5rem 0.45rem 0.9rem;
 	border-radius: var(--radius-sm);
-	background: var(--surface-2);
-	border: 1px solid var(--line);
+	background: var(--fill);
 }
 
 .text {
 	flex: 1;
 	min-width: 0;
-	font-size: 0.9rem;
+	font-size: 0.9375rem;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .text strong {
-	color: var(--accent-strong);
+	margin-right: 0.35rem;
+	font-weight: 600;
 }
 
 .start {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.35rem;
-	padding: 0.4rem 0.8rem;
-	border-radius: 999px;
-	border: 1px solid var(--accent);
-	background: transparent;
-	color: var(--accent-strong);
-	font-size: 0.82rem;
-	font-weight: 700;
+	gap: 0.3rem;
 	flex-shrink: 0;
-	transition: background 0.2s ease, color 0.2s ease;
+	padding: 0.35rem 0.8rem;
+	border: none;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	color: var(--accent-text);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 .start:hover {
 	background: var(--accent);
-	color: #fff;
+	color: var(--accent-contrast);
 }

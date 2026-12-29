@@ -1,76 +1,92 @@
 .wrap {
+	--bar: rgb(0 0 0 / 0.14);
 	display: flex;
 	flex-direction: column;
 	gap: 1.75rem;
+	min-width: 0;
+	animation: enter 0.7s var(--ease) both;
+}
+
+:global(.dark) .wrap {
+	--bar: rgb(255 255 255 / 0.22);
 }
 
 .stats {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
-	gap: 1rem;
+	gap: 0.75rem;
 }
 
 .stat {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	gap: 0.35rem;
-	text-align: center;
+	gap: 0.15rem;
+	min-width: 0;
 }
 
 .statValue {
-	font-family: var(--font-display);
-	font-size: clamp(1.7rem, 3.4vw, 2.2rem);
-	font-weight: 700;
+	font-size: clamp(2rem, 5vw, 3.25rem);
+	font-weight: 600;
+	line-height: 1.05;
+	letter-spacing: -0.045em;
+	font-variant-numeric: tabular-nums;
+}
+
+.statMain {
 	color: var(--accent-text);
 }
 
 .statLabel {
-	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-size: 0.875rem;
 	color: var(--ink-faint);
 }
 
 .chart {
 	width: 100%;
-	color: var(--ink-dim);
+	color: var(--ink);
 }
 
 .breakdown {
-	display: flex;
-	flex-direction: column;
-	gap: 1.1rem;
+	list-style: none;
+	border-top: 1px solid var(--line);
 }
 
 .group {
 	display: flex;
-	flex-direction: column;
-	gap: 0.3rem;
+	align-items: baseline;
+	gap: 1rem;
+	padding-block: 0.7rem;
+	border-bottom: 1px solid var(--line);
+	font-size: 0.9375rem;
 }
 
-.groupHead {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 1rem;
+.group:last-child {
+	border-bottom: none;
+	padding-bottom: 0;
 }
 
 .groupVote {
-	font-family: var(--font-display);
-	font-weight: 700;
-	font-size: 1.05rem;
-	color: var(--ink);
-}
-
-.groupCount {
-	font-family: var(--font-mono);
-	font-size: 0.74rem;
-	color: var(--ink-faint);
+	min-width: 2rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 }
 
 .voters {
-	font-size: 0.92rem;
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
 	color: var(--ink-dim);
+}
+
+.groupCount {
+	font-size: 0.8125rem;
+	color: var(--ink-faint);
+	white-space: nowrap;
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
 }

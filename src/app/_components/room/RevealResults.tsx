@@ -2,13 +2,22 @@
 
 import { useMemo } from "react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { chartColors } from "@/lib/config";
 import { RevealedVote } from "@/lib/types";
 import style from "./RevealResults.module.css";
 
 interface Props {
 	votes: RevealedVote[];
 	displayNameFor: (userId: string) => string;
+}
+
+/** Numbers in ascending order, then everything else in the order it was first seen. */
+function byDeckOrder(a: string, b: string) {
+	const x = Number(a);
+	const y = Number(b);
+	if (Number.isNaN(x) && Number.isNaN(y)) return 0;
+	if (Number.isNaN(x)) return 1;
+	if (Number.isNaN(y)) return -1;
+	return x - y;
 }
 
 export default function RevealResults({ votes, displayNameFor }: Props) {
@@ -39,8 +48,10 @@ export default function RevealResults({ votes, displayNameFor }: Props) {
 
 		return {
 			total,
-			groups,
-			chartData: entries.map(([name, count]) => ({ name, count })),
+			groups: Object.entries(groups).sort((a, b) => byDeckOrder(a[0], b[0])),
+			chartData: entries
+				.map(([name, count]) => ({ name, count, top: count === top?.[1] }))
+				.sort((a, b) => byDeckOrder(a.name, b.name)),
 			consensus: top ? top[0] : "-",
 			average,
 			agreement,
@@ -51,7 +62,7 @@ export default function RevealResults({ votes, displayNameFor }: Props) {
 		<div className={style.wrap}>
 			<div className={style.stats}>
 				<div className={style.stat}>
-					<span className={style.statValue}>
+					<span className={`${style.statValue} ${style.statMain}`}>
 						{summary.average !== null ? summary.average.toFixed(1) : "-"}
 					</span>
 					<span className={style.statLabel}>Average</span>
@@ -80,42 +91,40 @@ export default function RevealResults({ votes, displayNameFor }: Props) {
 							width={44}
 							tickLine={false}
 							axisLine={false}
-							tick={{ fill: "currentColor", fontWeight: 700 }}
+							tick={{ fill: "currentColor", fontWeight: 600 }}
 						/>
 						<Tooltip
 							cursor={false}
 							contentStyle={{
 								background: "var(--surface)",
-								border: "1px solid var(--line-strong)",
-								borderRadius: "10px",
+								border: "1px solid var(--line)",
+								borderRadius: "12px",
 								color: "var(--ink)",
 							}}
 							labelStyle={{ color: "var(--ink)" }}
 							itemStyle={{ color: "var(--ink)" }}
 							formatter={(value: number) => [`${value} vote${value === 1 ? "" : "s"}`, "Votes"]}
 						/>
-						<Bar dataKey="count" radius={[5, 5, 5, 5]} barSize={24}>
-							{summary.chartData.map((entry, index) => (
-								<Cell key={entry.name} fill={chartColors[index % chartColors.length]} />
+						<Bar dataKey="count" radius={[8, 8, 8, 8]} barSize={26}>
+							{summary.chartData.map((entry) => (
+								<Cell key={entry.name} fill={entry.top ? "var(--accent-bright)" : "var(--bar)"} />
 							))}
 						</Bar>
 					</BarChart>
 				</ResponsiveContainer>
 			</div>
 
-			<div className={style.breakdown}>
-				{Object.entries(summary.groups).map(([vote, names]) => (
-					<div key={vote} className={style.group}>
-						<div className={style.groupHead}>
-							<span className={style.groupVote}>{vote}</span>
-							<span className={style.groupCount}>
-								{names.length} vote{names.length === 1 ? "" : "s"}
-							</span>
-						</div>
-						<p className={style.voters}>{names.join(", ")}</p>
-					</div>
+			<ul className={style.breakdown}>
+				{summary.groups.map(([vote, names]) => (
+					<li key={vote} className={style.group}>
+						<span className={style.groupVote}>{vote}</span>
+						<span className={style.voters}>{names.join(", ")}</span>
+						<span className={style.groupCount}>
+							{names.length} vote{names.length === 1 ? "" : "s"}
+						</span>
+					</li>
 				))}
-			</div>
+			</ul>
 		</div>
 	);
 }

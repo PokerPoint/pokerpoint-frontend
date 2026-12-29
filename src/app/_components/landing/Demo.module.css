@@ -1,0 +1,79 @@
+.section {
+	padding: 0 0.75rem 1.5rem;
+	background: var(--page);
+}
+
+.stage {
+	max-width: 76rem;
+	margin-inline: auto;
+	padding: clamp(3rem, 7vw, 5rem) clamp(0.75rem, 5vw, 4rem);
+	border-radius: var(--radius-2xl);
+}
+
+.head {
+	text-align: center;
+	margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.title {
+	font-size: clamp(2.3rem, 5.6vw, 3.75rem);
+	letter-spacing: -0.04em;
+}
+
+.sub {
+	margin-top: 0.8rem;
+	font-size: 1.1875rem;
+	color: var(--ink-dim);
+}
+
+.window {
+	display: grid;
+	border-radius: var(--radius-xl);
+	overflow: hidden;
+}
+
+.board {
+	display: flex;
+	flex-direction: column;
+	gap: 1.75rem;
+	min-width: 0;
+	padding: clamp(1.1rem, 3.5vw, 2.25rem);
+}
+
+.boardHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.label {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--accent-text);
+	margin-bottom: 0.3rem;
+}
+
+.ticket {
+	font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+	letter-spacing: -0.03em;
+}
+
+.side {
+	min-width: 0;
+	padding: clamp(1.1rem, 3.5vw, 1.75rem);
+	border-top: 1px solid var(--line);
+}
+
+@media (min-width: 860px) {
+	.window {
+		grid-template-columns: minmax(0, 1fr) 17rem;
+	}
+
+	.side {
+		padding-block: 2.25rem;
+		border-top: none;
+		border-left: 1px solid var(--line);
+	}
+}

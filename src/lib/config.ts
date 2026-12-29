@@ -21,17 +21,6 @@ export const cardPresets = {
 	tShirt: ["XS", "S", "M", "L", "XL", "XXL"],
 };
 
-export const chartColors = [
-	"#FF8D29",
-	"#FFB155",
-	"#CE5900",
-	"#E8740C",
-	"#FFA742",
-	"#A8480A",
-	"#FFC97A",
-	"#7A3508",
-];
-
 export const site = {
 	name: "PokerPoint",
 	title: "PokerPoint | Planning poker for agile teams",

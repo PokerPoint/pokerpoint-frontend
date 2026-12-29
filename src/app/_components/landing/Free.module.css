@@ -1,0 +1,23 @@
+.inner {
+	text-align: center;
+}
+
+.title {
+	padding-bottom: 0.12em;
+	font-size: clamp(4.75rem, 18vw, 13rem);
+	line-height: 0.92;
+	letter-spacing: -0.06em;
+	background: linear-gradient(to bottom, var(--ink) 20%, var(--ink-faint));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+.line {
+	margin-block: 1rem 0.75rem;
+	font-size: clamp(1.4rem, 3.4vw, 2.25rem);
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+	text-wrap: balance;
+}

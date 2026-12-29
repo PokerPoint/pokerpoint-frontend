@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
+import { CSSProperties, ReactNode, useEffect } from "react";
 import style from "./VotingCards.module.css";
 
 interface Props {
@@ -58,24 +58,28 @@ export default function VotingCards({
 				</header>
 			)}
 
-			<div className={`${style.grid} ${votingOpen ? "" : style.closed}`}>
+			<div
+				className={`${style.grid} ${votingOpen ? "" : style.closed}`}
+				style={{ "--count": cards.length } as CSSProperties}
+			>
 				{cards.map((value, index) => (
 					<button
 						key={value}
 						type="button"
 						disabled={!votingOpen}
+						aria-pressed={value === selectedVote}
 						className={`${style.card} ${value === selectedVote ? style.selected : ""}`}
 						onClick={() => onVote(value)}
 					>
 						<span className={style.value}>{value}</span>
-						<span className={style.key}>{index < 9 ? index + 1 : ""}</span>
+						<span className={style.key} aria-hidden="true">{index < 9 ? index + 1 : ""}</span>
 					</button>
 				))}
 			</div>
 
 			<p className={style.hint}>
 				{votingOpen
-					? "Press the number on a card to vote, or click it."
+					? "Pick a card to vote, or press its number."
 					: "The room owner has not opened a ticket yet. Voting starts when a ticket is set."}
 			</p>
 		</section>

@@ -27,17 +27,20 @@ export default function RoomSession({ room }: Props) {
 			<AppHeader roomName={room.roomName} onLeave={room.leave} />
 			{room.reconnecting && (
 				<div className={style.reconnecting} role="status">
-					<WifiOff size={16} />
-					Connection lost. Reconnecting…
+					<span className={`glass ${style.reconnectingPill}`}>
+						<WifiOff size={16} />
+						Connection lost. Reconnecting…
+					</span>
 				</div>
 			)}
 			<main className={`container ${style.main}`}>
 				<div className={style.workspace}>
-					<section className={style.board}>
+					<p className={style.roomName}>{room.roomName}</p>
+					<section className={`glass ${style.board}`}>
 						<header className={style.boardHead}>
 							<div className={style.heading}>
 								<span className={style.label}>{revealed ? "Results" : "Now estimating"}</span>
-								<h2 className={style.task}>{hasTicket ? room.currentCard : "Waiting for a ticket"}</h2>
+								<h1 className={style.task}>{hasTicket ? room.currentCard : "Waiting for a ticket"}</h1>
 							</div>
 							<div className={style.actions}>
 								{!revealed && room.selectedVote !== null && room.votingOpen && (
@@ -77,12 +80,10 @@ export default function RoomSession({ room }: Props) {
 
 					{room.isOwner && (
 						<>
-							<div className={style.divider} />
-							<section className={style.section}>
+							<section className={`glass ${style.panel}`}>
 								<TicketPanel onSetCard={room.setCard} />
 							</section>
-							<div className={style.divider} />
-							<section className={style.section}>
+							<section className={`glass ${style.panel}`}>
 								<JiraPanel
 									roomId={roomId}
 									tickets={room.jiraTickets}
@@ -94,18 +95,19 @@ export default function RoomSession({ room }: Props) {
 					)}
 				</div>
 
-				<aside className={style.sidebar}>
-					<section className={style.invite}>
-						<span className={style.inviteLabel}>Invite your team</span>
+				<div className={style.sidebar}>
+					<section className={`glass ${style.panel}`}>
+						<h2 className={style.panelTitle}>Invite your team</h2>
 						<RoomShare roomId={roomId} />
 					</section>
-					<div className={style.divider} />
-					<ParticipantList
-						participants={room.participants}
-						votedUserIds={room.votedUserIds}
-						votingOpen={room.votingOpen}
-					/>
-				</aside>
+					<div className={`glass ${style.panel}`}>
+						<ParticipantList
+							participants={room.participants}
+							votedUserIds={room.votedUserIds}
+							votingOpen={room.votingOpen}
+						/>
+					</div>
+				</div>
 			</main>
 		</>
 	);

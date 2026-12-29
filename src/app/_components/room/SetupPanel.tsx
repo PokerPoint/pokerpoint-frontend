@@ -16,6 +16,19 @@ interface Props {
 
 type Tab = "create" | "join";
 
+const DECKS = [
+	{ label: "Fibonacci", value: cardPresets.fibonacci.join(", ") },
+	{ label: "T-shirt sizes", value: cardPresets.tShirt.join(", ") },
+];
+
+const PREVIEW_LIMIT = 13;
+
+const parseCards = (raw: string) =>
+	raw
+		.split(",")
+		.map((c) => c.trim())
+		.filter(Boolean);
+
 export default function SetupPanel({ defaultRoomId, defaultName, onCreate, onJoin }: Props) {
 	const { notify } = useToast();
 	const [tab, setTab] = useState<Tab>(defaultRoomId ? "join" : "create");
@@ -26,22 +39,17 @@ export default function SetupPanel({ defaultRoomId, defaultName, onCreate, onJoi
 	const [creating, setCreating] = useState(false);
 	const [joining, setJoining] = useState(false);
 
-	const parseCards = (raw: string) =>
-		raw
-			.split(",")
-			.map((c) => c.trim())
-			.filter(Boolean);
+	const deck = parseCards(cardsText);
 
 	async function handleCreate(event: FormEvent) {
 		event.preventDefault();
-		const cards = parseCards(cardsText);
-		if (!roomName.trim() || cards.length === 0) {
+		if (!roomName.trim() || deck.length === 0) {
 			notify("Add a room name and at least one card", "error");
 			return;
 		}
 		setCreating(true);
 		try {
-			const newRoomId = await onCreate(roomName.trim(), cards);
+			const newRoomId = await onCreate(roomName.trim(), deck);
 			setJoinRoomId(newRoomId);
 			setTab("join");
 			if (displayName.trim()) {
@@ -74,10 +82,14 @@ export default function SetupPanel({ defaultRoomId, defaultName, onCreate, onJoi
 
 	return (
 		<div className={style.wrap}>
-			<div className={`gridTexture ${style.grid}`} aria-hidden="true" />
-			<div className={style.glow} aria-hidden="true" />
+			<header className={style.head}>
+				<h1 className={style.title}>{tab === "create" ? "Create a room." : "Join a room."}</h1>
+				<p className={style.sub}>
+					{tab === "create" ? "Name it, pick a deck, share the link." : "All you need is a display name."}
+				</p>
+			</header>
 
-			<div className={style.card}>
+			<div className={`glass ${style.card}`}>
 				<div className={style.tabs} role="tablist">
 					<button
 						type="button"
@@ -121,22 +133,33 @@ export default function SetupPanel({ defaultRoomId, defaultName, onCreate, onJoi
 							/>
 						</label>
 						<div className={style.presets}>
-							<span className={style.presetLabel}>Quick deck</span>
-							<button
-								type="button"
-								className={style.preset}
-								onClick={() => setCardsText(cardPresets.fibonacci.join(", "))}
-							>
-								Fibonacci
-							</button>
-							<button
-								type="button"
-								className={style.preset}
-								onClick={() => setCardsText(cardPresets.tShirt.join(", "))}
-							>
-								T-shirt sizes
-							</button>
+							{DECKS.map((preset) => {
+								const active = deck.join(", ") === preset.value;
+								return (
+									<button
+										key={preset.label}
+										type="button"
+										aria-pressed={active}
+										className={`${style.preset} ${active ? style.presetActive : ""}`}
+										onClick={() => setCardsText(preset.value)}
+									>
+										{preset.label}
+									</button>
+								);
+							})}
 						</div>
+						{deck.length > 0 && (
+							<div className={style.preview} aria-hidden="true">
+								{deck.slice(0, PREVIEW_LIMIT).map((value, index) => (
+									<span key={`${index}-${value}`} className={style.previewCard}>
+										{value}
+									</span>
+								))}
+								{deck.length > PREVIEW_LIMIT && (
+									<span className={style.previewMore}>+{deck.length - PREVIEW_LIMIT} more</span>
+								)}
+							</div>
+						)}
 						<Button type="submit" size="lg" disabled={creating} className={style.submit}>
 							{creating ? <Spinner label="Creating" /> : "Create room"}
 						</Button>

@@ -57,7 +57,7 @@ export default function TicketPanel({ onSetCard }: Props) {
 	return (
 		<div className={style.panel}>
 			<div className={style.head}>
-				<span className={style.label}>Tickets</span>
+				<h2 className={style.label}>Tickets</h2>
 				{tickets.length > 0 && <span className={style.count}>{tickets.length}</span>}
 			</div>
 			<p className={style.sub}>Paste one per line. Drag to reorder, play to start voting.</p>
@@ -66,6 +66,7 @@ export default function TicketPanel({ onSetCard }: Props) {
 				value={draft}
 				onChange={(e) => setDraft(e.target.value)}
 				rows={3}
+				aria-label="Tickets, one per line"
 				placeholder={"PROJ-101 Update onboarding\nPROJ-102 Fix billing webhook"}
 			/>
 			<Button type="button" variant="ghost" onClick={add} className={style.add}>
@@ -101,6 +102,7 @@ export default function TicketPanel({ onSetCard }: Props) {
 								type="button"
 								className={style.iconBtn}
 								title="Start voting on this ticket"
+								aria-label={`Start voting on ${ticket.text}`}
 								onClick={() => start(ticket)}
 							>
 								<Play size={14} />
@@ -109,6 +111,7 @@ export default function TicketPanel({ onSetCard }: Props) {
 								type="button"
 								className={`${style.iconBtn} ${style.removeBtn}`}
 								title="Remove ticket"
+								aria-label={`Remove ${ticket.text}`}
 								onClick={() => remove(ticket.id)}
 							>
 								<X size={14} />

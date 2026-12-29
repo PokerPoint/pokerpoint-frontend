@@ -50,7 +50,7 @@ export default function JiraPanel({ roomId, tickets, onFetch, onSetCard }: Props
 	if (!linked) {
 		return (
 			<div className={style.panel}>
-				<h3 className={style.title}>Import from Jira</h3>
+				<h2 className={style.title}>Import from Jira</h2>
 				<p className={style.sub}>Link your Jira account to pull tickets with JQL.</p>
 				<Button type="button" href={buildJiraAuthUrl(roomId)} className={style.link}>
 					Link Jira
@@ -63,13 +63,13 @@ export default function JiraPanel({ roomId, tickets, onFetch, onSetCard }: Props
 
 	return (
 		<div className={style.panel}>
-			<h3 className={style.title}>Import from Jira</h3>
+			<h2 className={style.title}>Import from Jira</h2>
 			<div className={style.row}>
 				<input
 					className={style.input}
 					value={jql}
 					onChange={(e) => setJql(e.target.value)}
-					placeholder="project = PROJ AND status = 'To Do'"
+					placeholder="project = PROJ AND status = 'To Do'" aria-label="JQL query"
 				/>
 				<Button type="button" onClick={fetchTickets} disabled={fetching}>
 					{fetching ? <Spinner /> : "Fetch"}

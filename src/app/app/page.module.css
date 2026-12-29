@@ -1,5 +1,5 @@
 .app {
-	min-height: 100vh;
+	min-height: 100dvh;
 	display: flex;
 	flex-direction: column;
 }
@@ -15,4 +15,5 @@
 	align-items: center;
 	justify-content: center;
 	padding: 4rem 1rem;
+	color: var(--ink-faint);
 }

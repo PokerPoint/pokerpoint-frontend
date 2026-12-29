@@ -1,15 +1,11 @@
 .page {
-	background: var(--surface);
+	background: var(--page);
 }
 
 .head {
 	position: relative;
 	padding: 5rem 1.25rem 3.5rem;
 	text-align: center;
-}
-
-:global(.dark) .page {
-	background: var(--bg);
 }
 
 .wash {
