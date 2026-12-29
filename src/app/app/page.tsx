@@ -73,6 +73,10 @@ export default function AppPage() {
 	}, [checkAndEnter]);
 
 	useEffect(() => {
+		if (status === "closed" && storage.getLastRoom()?.roomId === roomId) storage.clearLastRoom();
+	}, [status, roomId]);
+
+	useEffect(() => {
 		if (status === "joined" && roomId) storage.setLastRoom({ roomId, roomName });
 	}, [status, roomId, roomName]);
 
@@ -111,6 +115,16 @@ export default function AppPage() {
 							</Button>
 							<Button size="lg" onClick={() => join(roomId, storage.getDisplayName())}>
 								Rejoin
+							</Button>
+						</div>
+					</div>
+				) : status === "closed" ? (
+					<div className={style.message}>
+						<h1>This room has closed</h1>
+						<p>Rooms close 8 hours after they are created.</p>
+						<div className={style.actions}>
+							<Button size="lg" onClick={handleLeave}>
+								Create a new room
 							</Button>
 						</div>
 					</div>

@@ -6,7 +6,9 @@ export const config = {
 		redirectUri: "https://api.production.pokerpoint.co.uk/jira/callback",
 		scope: "read:jira-work",
 	},
-	heartbeatIntervalMs: 60000,
+	heartbeatIntervalMs: 30000,
+	// How long a live connection may take to answer a heartbeat.
+	pongTimeoutMs: 10000,
 	reconnect: {
 		baseDelayMs: 1000,
 		maxDelayMs: 30000,

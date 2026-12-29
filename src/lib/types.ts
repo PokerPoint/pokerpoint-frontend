@@ -12,6 +12,8 @@ export interface RoomState {
 	ownerUUID: string;
 	participants: Participant[];
 	votes: string[];
+	/** The results if the cards are turned over, or null. Missing from servers that do not keep them. */
+	revealed?: Vote[] | null;
 }
 
 export interface Vote {
@@ -53,7 +55,10 @@ export type IncomingMessage =
 	| { event: "jira"; data: { items: JiraTicket[]; error?: string } }
 	| { event: "show"; data: Vote[] }
 	| { event: "card"; data: { name: string } }
-	| { event: "sit-out"; data: { userId: string; sittingOut: boolean } };
+	| { event: "sit-out"; data: { userId: string; sittingOut: boolean } }
+	| { event: "pong" }
+	| { event: "rejoin" }
+	| { event: "room-missing" };
 
 export type OutgoingMessage =
 	| { action: "join"; roomId: string; displayName: string; userId: string; sittingOut: boolean }

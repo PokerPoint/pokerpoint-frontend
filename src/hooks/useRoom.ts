@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { config } from "@/lib/config";
 import { WebSocketService } from "@/lib/websocket";
 import { storage } from "@/lib/storage";
-import { JiraTicket, NO_CARD, Participant, RevealedVote, RoomState } from "@/lib/types";
+import { JiraTicket, NO_CARD, Participant, RevealedVote, RoomState, Vote } from "@/lib/types";
 
-export type RoomStatus = "idle" | "joining" | "joined" | "disconnected";
+export type RoomStatus = "idle" | "joining" | "joined" | "disconnected" | "closed";
 
 /** A request the server has not answered yet. */
 export type Pending = "reveal" | "card" | "jira";
@@ -69,6 +69,7 @@ export function useRoom(): UseRoom {
 	const names = useRef(new Map<string, string>());
 	const card = useRef(NO_CARD);
 	const myVote = useRef<{ value: string; confirmed: boolean } | null>(null);
+	const voteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const sitOutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -78,12 +79,20 @@ export function useRoom(): UseRoom {
 		setPending(null);
 	}, []);
 
+	/** The votes with names attached, falling back for people who have gone. */
+	const withNames = useCallback(
+		(votes: Vote[]): RevealedVote[] =>
+			votes.map((v) => ({ ...v, name: names.current.get(v.userId) ?? "Someone who left" })),
+		[],
+	);
+
 	useEffect(() => {
 		const service = serviceRef.current;
 		return () => {
 			service?.disconnect();
 			if (replyTimer.current) clearTimeout(replyTimer.current);
 			if (sitOutTimer.current) clearTimeout(sitOutTimer.current);
+			if (voteTimer.current) clearTimeout(voteTimer.current);
 		};
 	}, []);
 
@@ -94,6 +103,11 @@ export function useRoom(): UseRoom {
 			vote: value,
 			userId: storage.getUserUUID(),
 		});
+		// Unconfirmed votes are sent again once the replacement connection has the room state.
+		if (voteTimer.current) clearTimeout(voteTimer.current);
+		voteTimer.current = setTimeout(() => {
+			if (myVote.current && !myVote.current.confirmed) serviceRef.current?.replaceConnection();
+		}, config.replyTimeoutMs);
 	}, []);
 
 	const applyState = useCallback(
@@ -110,7 +124,8 @@ export function useRoom(): UseRoom {
 			setIsOwner(data.ownerUUID === me);
 
 			// Votes on the server mean a round is running, so results from before a drop are out of date.
-			if (!sameTicket || data.votes.length > 0) setRevealedVotes(null);
+			if (data.revealed) setRevealedVotes(withNames(data.revealed));
+			else if (data.revealed === null || !sameTicket || data.votes.length > 0) setRevealedVotes(null);
 
 			const amOut = storage.isSittingOut(nextRoomId);
 			setSittingOutState(amOut);
@@ -118,7 +133,7 @@ export function useRoom(): UseRoom {
 
 			const voted = new Set(data.votes);
 			const vote = myVote.current;
-			if (vote && sameTicket && !vote.confirmed && !voted.has(me)) {
+			if (vote && sameTicket && !data.revealed && !vote.confirmed && !voted.has(me)) {
 				// Cast while the connection was down, so the server never got it.
 				castVote(nextRoomId, vote.value);
 				voted.add(me);
@@ -130,7 +145,7 @@ export function useRoom(): UseRoom {
 			setReconnecting(false);
 			setStatus("joined");
 		},
-		[castVote],
+		[castVote, withNames],
 	);
 
 	const join = useCallback(
@@ -160,6 +175,8 @@ export function useRoom(): UseRoom {
 							break;
 						}
 						case "user-disconnect":
+							// We are plainly still here: this was an older connection of ours going away.
+							if (message.data.userId === me) break;
 							// Their vote still counts on the server, so it stays in the voted set.
 							setParticipants((prev) => prev.filter((p) => p.userId !== message.data.userId));
 							break;
@@ -183,9 +200,7 @@ export function useRoom(): UseRoom {
 							settle();
 							myVote.current = null;
 							setSelectedVote(null);
-							setRevealedVotes(
-								message.data.map((v) => ({ ...v, name: names.current.get(v.userId) ?? "Someone who left" })),
-							);
+							setRevealedVotes(withNames(message.data));
 							break;
 						case "card":
 							settle();
@@ -207,9 +222,14 @@ export function useRoom(): UseRoom {
 					setReconnecting(false);
 					setStatus("disconnected");
 				},
+				onRoomMissing: () => {
+					settle();
+					setReconnecting(false);
+					setStatus("closed");
+				},
 			});
 		},
-		[applyState, settle],
+		[applyState, settle, withNames],
 	);
 
 	const vote = useCallback(
@@ -235,6 +255,8 @@ export function useRoom(): UseRoom {
 			replyTimer.current = setTimeout(() => {
 				settle();
 				setFailure({ request: kind });
+				// Jira can simply be slow, but the room itself always answers on a working connection.
+				if (kind !== "jira") serviceRef.current?.replaceConnection();
 			}, config.replyTimeoutMs);
 		},
 		[settle],
