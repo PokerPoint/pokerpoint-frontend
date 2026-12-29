@@ -3,13 +3,18 @@
 	color: var(--ink-faint);
 }
 
+.results {
+	display: grid;
+	gap: 1.1rem;
+	animation: enter 0.6s var(--ease) 0.35s both;
+}
+
 .stats {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: 1rem clamp(1.75rem, 6vw, 4rem);
 	text-align: center;
-	animation: enter 0.6s var(--ease) 0.35s both;
 }
 
 .stats div {
@@ -27,6 +32,58 @@
 	font-weight: 600;
 	line-height: 1.15;
 	letter-spacing: -0.03em;
+}
+
+.groups {
+	width: min(34rem, 100%);
+	margin-inline: auto;
+	border-collapse: collapse;
+	font-size: 0.9375rem;
+	text-align: left;
+}
+
+.groups tr + tr > * {
+	border-top: 1px solid var(--line);
+}
+
+.groups th,
+.groups td {
+	padding-block: 0.3rem;
+	vertical-align: baseline;
+}
+
+.groups th {
+	width: 1%;
+	padding-right: 1rem;
+}
+
+.groups th span {
+	display: block;
+	min-width: 2.4rem;
+	padding: 0.1rem 0.5rem;
+	border-radius: 7px;
+	background: var(--fill);
+	font-weight: 600;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.top th span {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.groups td {
+	overflow-wrap: anywhere;
+}
+
+.groups td:last-child {
+	width: 1%;
+	padding-left: 1rem;
+	color: var(--ink-faint);
+	font-size: 0.875rem;
+	text-align: right;
+	white-space: nowrap;
 }
 
 @keyframes enter {

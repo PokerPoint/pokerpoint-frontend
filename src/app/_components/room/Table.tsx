@@ -19,10 +19,11 @@ interface Props {
 }
 
 /** Fewer people get bigger cards, so that everyone fits without the page growing. */
-function sizeFor(people: number) {
+function sizeFor(people: number, revealed: boolean) {
 	if (people <= 4) return "large";
 	if (people <= 7) return "medium";
-	return people <= 14 ? "small" : "tiny";
+	// The results need the room more than the cards do.
+	return people <= 14 && !revealed ? "small" : "tiny";
 }
 
 function describe(seat: Seat, revealed: boolean) {
@@ -34,7 +35,7 @@ function describe(seat: Seat, revealed: boolean) {
 /** Everyone in the room, each with their card: an empty place, then face down, then turned over. */
 export default function Table({ seats, revealed, onInvite }: Props) {
 	return (
-		<ul className={style.table} data-size={sizeFor(seats.length)}>
+		<ul className={style.table} data-size={sizeFor(seats.length, revealed)}>
 			{seats.map((seat) => (
 				<li key={seat.id} className={style.seat}>
 					<div className={style.place} aria-hidden="true">
