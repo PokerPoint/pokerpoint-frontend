@@ -165,9 +165,8 @@ export class WebSocketService {
 	// API Gateway drops every connection after 2 hours, and sleep or network changes drop it sooner.
 	private scheduleReconnect(): void {
 		if (this.reconnectTimer || this.socket) return;
-		if (this.reconnectAttempts >= config.reconnect.maxAttempts) {
-			// Nobody is watching, so there is no one to tell. Coming back to the tab tries again.
-			if (document.visibilityState === "hidden") return;
+		// In a background tab there is no one to tell that we gave up, so keep trying at the slowest pace.
+		if (this.reconnectAttempts >= config.reconnect.maxAttempts && document.visibilityState !== "hidden") {
 			this.removeWindowListeners();
 			this.handlers.onClose();
 			return;
