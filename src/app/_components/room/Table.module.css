@@ -1,34 +1,66 @@
 .table {
-	--card: clamp(4.25rem, 9vw, 6rem);
+	--card: 4.25rem;
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 1.5rem clamp(0.9rem, 2.4vw, 1.75rem);
+	gap: 1.25rem 0.9rem;
 	list-style: none;
 }
 
-.table[data-size="small"] {
-	--card: clamp(3.25rem, 6vw, 4.25rem);
-	gap: 1.1rem 1rem;
+.table[data-size="small"],
+.table[data-size="tiny"] {
+	--card: 3.4rem;
+	gap: 0.8rem 0.7rem;
+}
+
+@media (min-width: 1000px) {
+	.table[data-size="large"] {
+		--card: 6rem;
+		gap: 1.2rem;
+	}
+
+	.table[data-size="medium"] {
+		--card: 3.5rem;
+		gap: 0.5rem;
+	}
+
+	.table[data-size="small"] {
+		gap: 0.8rem 0.55rem;
+	}
+
+	.table[data-size="tiny"] {
+		--card: 2.6rem;
+		gap: 0.6rem 0.8rem;
+	}
 }
 
 .seat {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 0.7rem;
+	gap: 0.5rem;
 	width: var(--card);
 }
 
 .place {
+	position: relative;
+	display: grid;
+	place-items: center;
 	width: 100%;
 	aspect-ratio: 5 / 7;
-	border-radius: 8%/5.7%;
-	background: var(--fill);
+	border-radius: 11%/7.9%;
+	background: var(--tile);
+}
+
+.who {
+	width: calc(var(--card) * 0.46);
+	height: calc(var(--card) * 0.46);
+	font-size: calc(var(--card) * 0.19);
 }
 
 .name {
 	max-width: calc(100% + 0.8rem);
+	padding-inline: 2px;
 	font-size: 0.875rem;
 	line-height: 1.3;
 	overflow: hidden;
@@ -38,6 +70,8 @@
 
 /* A card is dealt when someone votes, then turned over in place at the reveal. */
 .dealt {
+	position: absolute;
+	inset: 0;
 	animation: deal 0.45s var(--ease) both;
 }
 
@@ -69,8 +103,6 @@
 }
 
 .invite {
-	display: grid;
-	place-items: center;
 	border: 1.5px dashed var(--line-strong);
 	background: transparent;
 	color: var(--ink-faint);

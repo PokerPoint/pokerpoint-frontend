@@ -20,6 +20,7 @@ export class WebSocketService {
 	private reconnectAttempts = 0;
 	private roomId: string | null = null;
 	private displayName = "";
+	private sittingOut = false;
 	private handlers: Required<Handlers> = {
 		onMessage: () => {},
 		onReconnecting: () => {},
@@ -27,6 +28,11 @@ export class WebSocketService {
 		onError: () => {},
 	};
 	private closedByUser = false;
+
+	/** Sent with every join, so that a reconnect does not deal someone back in. */
+	setSittingOut(sittingOut: boolean): void {
+		this.sittingOut = sittingOut;
+	}
 
 	connect(roomId: string, displayName: string, handlers: Handlers): void {
 		this.roomId = roomId;
@@ -78,6 +84,7 @@ export class WebSocketService {
 				roomId: this.roomId ?? "",
 				displayName: this.displayName,
 				userId: storage.getUserUUID(),
+				sittingOut: this.sittingOut,
 			});
 			this.startHeartbeat();
 			// An open socket that never gets the room state back is as good as closed.

@@ -62,12 +62,67 @@
 	background: var(--surface-3);
 }
 
-.card {
+.form {
 	display: flex;
 	flex-direction: column;
-	gap: 1.2rem;
+	gap: 1.4rem;
 	width: min(27rem, 100%);
-	padding: clamp(1.25rem, 5vw, 1.75rem);
+}
+
+/* Rows in one rounded group, label left and value right, as in Settings. */
+.group {
+	border-radius: var(--radius);
+	background: var(--surface);
+	overflow: hidden;
+	transition: box-shadow 0.2s var(--ease);
+}
+
+.group:focus-within {
+	box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.row:focus-within > span {
+	font-weight: 500;
+}
+
+.row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding-inline: 1.1rem;
+}
+
+.row + .row::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 1.1rem;
+	right: 0;
+	height: 1px;
+	background: var(--line);
+}
+
+.row > span {
+	width: 6rem;
+	flex-shrink: 0;
+}
+
+.row input {
+	flex: 1;
+	min-width: 0;
+	height: 3.1rem;
+	border: none;
+	background: none;
+	font-size: max(1rem, 16px);
+}
+
+.row input:focus {
+	outline: none;
+}
+
+.row input::placeholder {
+	color: var(--ink-faint);
 }
 
 .decks {
@@ -78,7 +133,10 @@
 }
 
 .decks legend {
-	margin-bottom: 0.4rem;
+	margin-bottom: 0.45rem;
+	padding-left: 1.1rem;
+	font-size: 0.8125rem;
+	color: var(--ink-faint);
 }
 
 .options {
@@ -120,6 +178,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: center;
 	gap: 0.35rem;
 }
 
@@ -131,9 +190,8 @@
 	padding-inline: 0.4rem;
 	border-radius: 8px;
 	background: var(--surface);
-	box-shadow: 0 0 0 1px var(--line-strong);
 	font-size: 0.875rem;
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .preview em {

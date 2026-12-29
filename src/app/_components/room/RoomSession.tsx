@@ -5,14 +5,15 @@ import { WifiOff } from "lucide-react";
 import AppHeader from "./AppHeader";
 import Hand from "./Hand";
 import JiraImport from "./JiraImport";
+import PeoplePanel, { Person } from "./PeoplePanel";
 import Results from "./Results";
 import StartTicket from "./StartTicket";
-import Table, { Seat } from "./Table";
+import Table from "./Table";
 import TicketQueue from "./TicketQueue";
 import Button from "../shared/Button";
 import { useToast } from "../shared/Toast";
 import { useQueue } from "@/hooks/useQueue";
-import { Pending, UseRoom } from "@/hooks/useRoom";
+import { Failure, UseRoom } from "@/hooks/useRoom";
 import { config, roomUrl } from "@/lib/config";
 import { summarise } from "@/lib/results";
 import { storage } from "@/lib/storage";
@@ -27,16 +28,17 @@ interface Props {
 	onLeave: () => void;
 }
 
-const FAILURES: Record<Pending, string> = {
+const FAILURES: Record<Failure, string> = {
+	"sit-out": "The room has not been told that you changed your seat. Others may still see the old one.",
 	reveal: "The reveal did not go through. Try again.",
 	card: "The ticket did not start. Try again.",
 	jira: "Jira did not answer. Try again, or sign in to Jira again.",
 };
 
-function voteStatus(voted: number, total: number, myVote: string | null) {
+function voteStatus(voted: number, total: number) {
 	if (total > 1 && voted === total) return "Everyone has voted";
-	const count = `${voted} of ${total} voted`;
-	return myVote === null ? count : `${count}. You can change yours until the reveal.`;
+	if (total === 0) return "Everyone is sitting out";
+	return `${voted} of ${total} voted`;
 }
 
 export default function RoomSession({ room, roomId, startWithJira, onLeave }: Props) {
@@ -78,17 +80,21 @@ export default function RoomSession({ room, roomId, startWithJira, onLeave }: Pr
 		};
 	}, [votingOpen, selectedVote, revealed, currentCard, room.roomName]);
 
-	const seats: Seat[] = participants.map((p) => ({
+	const people: Person[] = participants.map((p) => ({
 		id: p.userId,
-		name: p.userId === me ? `${p.displayName} (you)` : p.displayName,
+		name: p.displayName,
+		isYou: p.userId === me,
+		sittingOut: p.sittingOut ?? false,
 		voted: votingOpen && votedUserIds.has(p.userId),
 		vote: revealedVotes?.find((v) => v.userId === p.userId)?.vote ?? null,
 	}));
 	revealedVotes?.forEach((v) => {
 		if (!participants.some((p) => p.userId === v.userId)) {
-			seats.push({ id: v.userId, name: v.name, voted: true, vote: v.vote });
+			people.push({ id: v.userId, name: v.name, isYou: false, sittingOut: false, voted: true, vote: v.vote });
 		}
 	});
+	// Someone who sits out after the reveal still has their card on the table.
+	const seats = people.filter((p) => !p.sittingOut || p.vote !== null);
 	const votedCount = seats.filter((s) => s.voted).length;
 
 	async function invite() {
@@ -136,7 +142,7 @@ export default function RoomSession({ room, roomId, startWithJira, onLeave }: Pr
 				</div>
 			)}
 
-			<main className={`${style.main} ${isOwner ? style.withQueue : ""}`}>
+			<main className={style.main}>
 				<div className={style.play}>
 					<header className={style.head}>
 						<p className={style.label}>
@@ -161,11 +167,26 @@ export default function RoomSession({ room, roomId, startWithJira, onLeave }: Pr
 							))}
 					</header>
 
-					<Table seats={seats} revealed={revealed} onInvite={invite} />
+					<Table seats={seats} revealed={revealed} onInvite={participants.length < 2 ? invite : undefined} />
+
+					{votingOpen && (
+						<div className={style.dock}>
+							{room.sittingOut ? (
+								<p className={style.watching}>
+									You are sitting out.{" "}
+									<button type="button" onClick={() => room.setSittingOut(false)}>
+										Join the voting
+									</button>
+								</p>
+							) : (
+								<Hand cards={room.cards} selected={selectedVote} onVote={room.vote} />
+							)}
+						</div>
+					)}
 
 					{votingOpen && (
 						<div className={style.status}>
-							<p role="status">{voteStatus(votedCount, seats.length, selectedVote)}</p>
+							<p role="status">{voteStatus(votedCount, seats.length)}</p>
 							{isOwner && (
 								<Button size="lg" onClick={room.reveal} disabled={busy || votedCount === 0}>
 									{room.pending === "reveal" ? "Revealing" : "Reveal cards"}
@@ -213,10 +234,7 @@ export default function RoomSession({ room, roomId, startWithJira, onLeave }: Pr
 										)}
 									</div>
 									{!next && saved && (
-										<div className={style.another}>
-											<p>That was the last ticket. Add another to keep going.</p>
-											<StartTicket busy={busy} onStart={startNew} />
-										</div>
+										<p className={style.sub}>That was the last ticket. Add more to your list to keep going.</p>
 									)}
 								</div>
 							)}
@@ -224,15 +242,10 @@ export default function RoomSession({ room, roomId, startWithJira, onLeave }: Pr
 						</div>
 					)}
 
-					{votingOpen && (
-						<div className={style.dock}>
-							<Hand cards={room.cards} selected={selectedVote} onVote={room.vote} />
-						</div>
-					)}
 				</div>
 
 				{isOwner && (
-					<aside className={style.side}>
+					<aside className={`${style.side} ${style.left}`}>
 						<TicketQueue
 							queue={queue}
 							currentId={current?.id ?? null}
@@ -242,12 +255,20 @@ export default function RoomSession({ room, roomId, startWithJira, onLeave }: Pr
 						/>
 					</aside>
 				)}
+				<aside className={`${style.side} ${style.right}`}>
+					<PeoplePanel
+						people={people}
+						round={votingOpen ? "voting" : revealed ? "revealed" : "none"}
+						onSitOut={room.setSittingOut}
+					/>
+				</aside>
 			</main>
 
 			{importing && (
 				<JiraImport
 					roomId={roomId}
 					tickets={room.jiraTickets}
+					error={room.jiraError}
 					busy={busy}
 					onFetch={room.fetchJira}
 					onAdd={(texts) => {

@@ -12,13 +12,14 @@ import style from "./JiraImport.module.css";
 interface Props {
 	roomId: string;
 	tickets: JiraTicket[] | null;
+	error: string | null;
 	busy: boolean;
 	onFetch: (jql: string) => void;
 	onAdd: (texts: string[]) => void;
 	onClose: () => void;
 }
 
-export default function JiraImport({ roomId, tickets, busy, onFetch, onAdd, onClose }: Props) {
+export default function JiraImport({ roomId, tickets, error, busy, onFetch, onAdd, onClose }: Props) {
 	const [linked] = useState(() => storage.isJiraLinked(roomId));
 	const [jql, setJql] = useState("");
 	const [skipped, setSkipped] = useState<Set<string>>(new Set());
@@ -67,6 +68,11 @@ export default function JiraImport({ roomId, tickets, busy, onFetch, onAdd, onCl
 			</form>
 
 			<div role="status">
+				{error && (
+					<p className={style.note}>
+						{error} <a href={buildJiraAuthUrl(roomId)}>Sign in to Jira</a>
+					</p>
+				)}
 				{tickets?.length === 0 && (
 					<p className={style.note}>
 						Jira returned no tickets. Check the query, or <a href={buildJiraAuthUrl(roomId)}>sign in to Jira again</a>{" "}

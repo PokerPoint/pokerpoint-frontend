@@ -91,14 +91,14 @@ export default function AppPage() {
 
 	if (status === "joined" && roomId) {
 		return (
-			<div className={style.app} data-room>
+			<div className={style.app} data-app data-room>
 				<RoomSession key={roomId} room={room} roomId={roomId} startWithJira={fromJira} onLeave={handleLeave} />
 			</div>
 		);
 	}
 
 	return (
-		<div className={style.app}>
+		<div className={style.app} data-app>
 			<AppHeader />
 			<main className={`container ${style.main}`}>
 				{status === "disconnected" && roomId ? (

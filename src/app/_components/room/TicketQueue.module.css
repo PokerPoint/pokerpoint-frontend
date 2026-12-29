@@ -1,8 +1,10 @@
+/* A list in the manner of Reminders: a circle per ticket that fills with the agreed estimate. */
 .panel {
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
-	padding: 1.25rem;
+	min-width: 0;
+	min-height: 0;
+	flex: 1;
 }
 
 .head {
@@ -10,10 +12,11 @@
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 0.75rem;
+	padding: 0 0.6rem 0.6rem;
 }
 
 .title {
-	font-size: 1.0625rem;
+	font-size: 1.25rem;
 }
 
 .progress {
@@ -21,31 +24,57 @@
 	color: var(--ink-faint);
 }
 
+.scroll {
+	min-height: 0;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+
 .list {
-	display: flex;
-	flex-direction: column;
-	margin-inline: -0.6rem;
 	list-style: none;
 }
 
 .row {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
-	min-height: 2.75rem;
-	padding: 0.3rem 0.4rem 0.3rem 0.6rem;
-	border-radius: 10px;
+	gap: 0.65rem;
+	min-height: 2.5rem;
+	padding: 0.25rem 0.5rem 0.25rem 0.6rem;
+	border-radius: 9px;
 	font-size: 0.9375rem;
 	cursor: grab;
 }
 
 .current {
 	background: var(--fill);
-	font-weight: 600;
 }
 
 .dragging {
 	opacity: 0.4;
+}
+
+.mark {
+	display: grid;
+	place-items: center;
+	min-width: 1.4rem;
+	height: 1.4rem;
+	flex-shrink: 0;
+	border-radius: 999px;
+	box-shadow: inset 0 0 0 1.5px var(--line-strong);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.current .mark {
+	box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.mark.done {
+	padding-inline: 0.3rem;
+	background: var(--button);
+	box-shadow: none;
+	color: var(--button-ink);
 }
 
 .text {
@@ -56,17 +85,6 @@
 	white-space: nowrap;
 }
 
-.estimate {
-	min-width: 1.9rem;
-	padding: 0.15rem 0.5rem;
-	border-radius: 7px;
-	background: var(--button);
-	color: var(--button-ink);
-	font-size: 0.8125rem;
-	font-weight: 600;
-	text-align: center;
-}
-
 .actions {
 	display: flex;
 }
@@ -74,12 +92,12 @@
 .actions button {
 	display: grid;
 	place-items: center;
-	width: 1.9rem;
-	height: 1.9rem;
+	width: 1.75rem;
+	height: 1.75rem;
 	border: none;
-	border-radius: 999px;
+	border-radius: 7px;
 	background: transparent;
-	color: var(--ink-dim);
+	color: var(--ink-faint);
 }
 
 .actions button:hover:not(:disabled) {
@@ -109,17 +127,74 @@
 
 .add {
 	display: grid;
-	gap: 0.6rem;
+	gap: 0.5rem;
+	flex-shrink: 0;
+	padding: 0 0.6rem 0.3rem;
+}
+
+.new {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.65rem;
+	padding-block: 0.45rem;
+	color: var(--ink-faint);
+}
+
+.new:focus-within svg {
+	color: var(--ink);
+}
+
+.new svg {
+	flex-shrink: 0;
+	width: 1.4rem;
+	height: 1.4rem;
 }
 
 .draft {
+	width: 100%;
+	min-width: 0;
+	border: none;
+	background: none;
+	color: var(--ink);
+	font-size: max(0.9375rem, 16px);
+	line-height: 1.4rem;
 	resize: none;
-	display: block;
-	font-size: 1rem;
 }
 
-.buttons {
+.draft:focus {
+	outline: none;
+}
+
+.draft::placeholder {
+	color: var(--ink-faint);
+}
+
+.add button {
+	justify-self: start;
+	margin-left: 2.05rem;
+}
+
+/* Quiet actions along the bottom of the pane. */
+.foot {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.15rem;
+	margin-top: auto;
+	padding: 0.75rem 0.6rem 0;
+}
+
+.foot button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.25rem 0;
+	border: none;
+	background: none;
+	color: var(--ink-dim);
+	font-size: 0.875rem;
+}
+
+.foot button:hover {
+	color: var(--ink);
 }

@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import Monogram from "../shared/Monogram";
 import { CardBack, CardFace } from "../shared/PlayingCard";
 import style from "./Table.module.css";
 
@@ -17,6 +18,13 @@ interface Props {
 	onInvite?: () => void;
 }
 
+/** Fewer people get bigger cards, so that everyone fits without the page growing. */
+function sizeFor(people: number) {
+	if (people <= 4) return "large";
+	if (people <= 7) return "medium";
+	return people <= 14 ? "small" : "tiny";
+}
+
 function describe(seat: Seat, revealed: boolean) {
 	if (seat.vote !== null) return `voted ${seat.vote}`;
 	if (revealed) return "did not vote";
@@ -26,10 +34,11 @@ function describe(seat: Seat, revealed: boolean) {
 /** Everyone in the room, each with their card: an empty place, then face down, then turned over. */
 export default function Table({ seats, revealed, onInvite }: Props) {
 	return (
-		<ul className={style.table} data-size={seats.length > 12 ? "small" : undefined}>
+		<ul className={style.table} data-size={sizeFor(seats.length)}>
 			{seats.map((seat) => (
 				<li key={seat.id} className={style.seat}>
 					<div className={style.place} aria-hidden="true">
+						<Monogram name={seat.name} className={style.who} />
 						{(seat.voted || seat.vote !== null) && (
 							<div className={style.dealt}>
 								<div className={`${style.card} ${seat.vote !== null ? style.faceUp : ""}`}>

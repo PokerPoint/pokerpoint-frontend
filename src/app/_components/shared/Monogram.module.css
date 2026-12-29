@@ -1,0 +1,13 @@
+.monogram {
+	display: grid;
+	place-items: center;
+	border-radius: 999px;
+	background: linear-gradient(#a9afbc, #868b96);
+	color: #fff;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+
+:global(.dark) .monogram {
+	background: linear-gradient(#7d828d, #5c616b);
+}

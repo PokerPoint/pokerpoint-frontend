@@ -4,16 +4,16 @@
 	grid-template-columns: minmax(0, 1fr);
 	gap: 1.5rem;
 	width: 100%;
-	padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+	padding-inline: 1rem;
 }
 
 .play {
 	display: flex;
 	flex-direction: column;
-	gap: clamp(1.75rem, 4.5vh, 3rem);
+	gap: 1.75rem;
 	min-width: 0;
 	min-height: calc(100dvh - var(--bar-height));
-	padding-top: clamp(2rem, 6vh, 4rem);
+	padding-block: 2rem 1rem;
 }
 
 .head {
@@ -28,7 +28,7 @@
 .ticket {
 	max-width: 24em;
 	margin: 0.3rem auto 0;
-	font-size: clamp(1.75rem, 4vw, 2.75rem);
+	font-size: 1.75rem;
 	overflow-wrap: anywhere;
 }
 
@@ -61,14 +61,13 @@
 
 .outcome {
 	display: grid;
-	gap: 2rem;
-	padding-bottom: 3rem;
+	gap: 1.5rem;
 }
 
 .decide {
 	display: grid;
 	justify-items: center;
-	gap: 1.5rem;
+	gap: 1.25rem;
 }
 
 .estimate {
@@ -105,7 +104,6 @@
 .options button[aria-pressed="true"] {
 	background: var(--accent);
 	color: var(--accent-contrast);
-	font-weight: 600;
 }
 
 .moves {
@@ -115,28 +113,48 @@
 	gap: 0.6rem;
 }
 
-.another {
-	display: grid;
-	gap: 0.8rem;
-	width: 100%;
-	text-align: center;
-	color: var(--ink-faint);
+.dock {
+	display: flex;
 }
 
-/* Your cards stay within reach at the bottom of the screen. */
-.dock {
-	position: sticky;
-	bottom: 0;
-	z-index: 10;
-	display: flex;
-	margin-top: auto;
-	padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-	background: linear-gradient(to top, var(--bg) 82%, transparent);
+/* On a phone your cards stay under your thumb. On bigger screens they sit with the table. */
+@media (max-width: 699px) {
+	.dock {
+		position: sticky;
+		bottom: 0;
+		z-index: 10;
+		order: 1;
+		margin-top: auto;
+		padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+		background: linear-gradient(to top, var(--page) 82%, transparent);
+	}
+}
+
+.watching {
+	margin-inline: auto;
+	padding-block: 1.25rem;
+	color: var(--ink-dim);
+}
+
+.watching button {
+	border: none;
+	background: none;
+	color: var(--ink);
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 .side {
+	display: flex;
 	min-width: 0;
-	padding-bottom: 2rem;
+	padding: 1.1rem 0.6rem;
+	border-radius: var(--radius-lg);
+	background: var(--pane);
+}
+
+.side:last-child {
+	margin-bottom: 1.5rem;
 }
 
 .offline {
@@ -171,18 +189,53 @@
 }
 
 @media (min-width: 1000px) {
-	.withQueue {
-		grid-template-columns: minmax(0, 1fr) 21rem;
+	.play {
+		justify-content: safe center;
+		padding-block: 1rem;
 	}
 
-	.side {
+	.ticket {
+		font-size: 2.4rem;
+	}
+
+	.status {
+		flex-direction: row;
+		justify-content: center;
+		gap: 1.25rem;
+	}
+
+	/* Equal panes, so the table is in the middle of the window whether or not there is a ticket list. */
+	.main {
+		grid-template-columns: 17rem minmax(0, 1fr) 17rem;
+		gap: 0;
+		padding-inline: 0;
+	}
+
+	.play {
+		grid-column: 2;
+		grid-row: 1;
+		padding-inline: 1.5rem;
+	}
+
+	.side,
+	.side:last-child {
 		position: sticky;
 		top: var(--bar-height);
+		grid-row: 1;
 		align-self: start;
-		max-height: calc(100dvh - var(--bar-height));
-		padding-block: 1.25rem;
-		overflow-y: auto;
-		margin-inline: -4px;
-		padding-inline: 4px;
+		height: calc(100dvh - var(--bar-height));
+		margin: 0;
+		padding: 1.25rem 0.75rem 1rem;
+		border-radius: 0;
+	}
+
+	.left {
+		grid-column: 1;
+		border-right: 1px solid var(--line);
+	}
+
+	.right {
+		grid-column: 3;
+		border-left: 1px solid var(--line);
 	}
 }

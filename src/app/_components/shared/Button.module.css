@@ -60,6 +60,7 @@
 
 /* A text link with a chevron, beside a primary button. */
 .link {
+	background: none;
 	padding-inline: 0.25rem;
 	color: var(--ink);
 	font-weight: 400;

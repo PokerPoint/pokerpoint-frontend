@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import Hand from "../room/Hand";
+import PeoplePanel from "../room/PeoplePanel";
 import Results from "../room/Results";
 import Table from "../room/Table";
 import { cardPresets } from "@/lib/config";
@@ -83,6 +84,8 @@ export default function Stage() {
 	const seats = PEOPLE.map(({ userId, displayName }) => ({
 		id: userId,
 		name: displayName,
+		isYou: false,
+		sittingOut: false,
 		voted: userId === YOU ? myVote !== null : arrived.includes(userId),
 		vote: revealed ? (userId === YOU ? myVote : VOTES[userId]) : null,
 	}));
@@ -102,22 +105,34 @@ export default function Stage() {
 								<span>{ROOM}</span>
 								<span className={style.leave}>Invite</span>
 							</div>
-							<div className={style.play}>
-								<div>
-									<p className={style.label}>{revealed ? "Results" : "Now voting"}</p>
-									<p className={style.ticket}>{TICKET}</p>
+							<div className={style.room}>
+								<div className={style.next}>
+									<p className={style.nextTitle}>Tickets</p>
+									<p className={style.nextCurrent}>{TICKET}</p>
+									<p>Rate-limit the public API</p>
+									<p>Onboarding empty states</p>
+									<p>Move webhooks to a queue</p>
 								</div>
-								<Table seats={seats} revealed={revealed} />
-								{revealed ? (
-									<Results summary={summary} />
-								) : (
-									<>
-										<p className={style.count}>
-											{seats.filter((seat) => seat.voted).length} of {seats.length} voted
-										</p>
-										<Hand cards={cardPresets.fibonacci} selected={null} onVote={noop} />
-									</>
-								)}
+								<div className={style.play}>
+									<div>
+										<p className={style.label}>{revealed ? "Results" : "Now voting"}</p>
+										<p className={style.ticket}>{TICKET}</p>
+									</div>
+									<Table seats={seats} revealed={revealed} />
+									{revealed ? (
+										<Results summary={summary} />
+									) : (
+										<>
+											<Hand cards={cardPresets.fibonacci} selected={null} onVote={noop} />
+											<p className={style.count}>
+												{seats.filter((seat) => seat.voted).length} of {seats.length} voted
+											</p>
+										</>
+									)}
+								</div>
+								<div className={style.people}>
+									<PeoplePanel people={seats} round={revealed ? "revealed" : "voting"} />
+								</div>
 							</div>
 						</div>
 					</Laptop>

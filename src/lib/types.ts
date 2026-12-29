@@ -1,6 +1,8 @@
 export interface Participant {
 	userId: string;
 	displayName: string;
+	/** Watching without voting. Missing from servers that do not support it yet. */
+	sittingOut?: boolean;
 }
 
 export interface RoomState {
@@ -48,12 +50,14 @@ export type IncomingMessage =
 	| { event: "user-join"; data: Participant }
 	| { event: "user-disconnect"; data: { userId: string } }
 	| { event: "vote"; data: { userId: string } }
-	| { event: "jira"; data: { items: JiraTicket[] } }
+	| { event: "jira"; data: { items: JiraTicket[]; error?: string } }
 	| { event: "show"; data: Vote[] }
-	| { event: "card"; data: { name: string } };
+	| { event: "card"; data: { name: string } }
+	| { event: "sit-out"; data: { userId: string; sittingOut: boolean } };
 
 export type OutgoingMessage =
-	| { action: "join"; roomId: string; displayName: string; userId: string }
+	| { action: "join"; roomId: string; displayName: string; userId: string; sittingOut: boolean }
+	| { action: "sit-out"; roomId: string; userId: string; sittingOut: boolean }
 	| { action: "heartbeat" }
 	| { action: "vote"; roomId: string; vote: string; userId: string }
 	| { action: "show"; roomId: string }

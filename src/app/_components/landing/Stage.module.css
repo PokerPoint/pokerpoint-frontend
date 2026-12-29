@@ -76,11 +76,55 @@
 	font-weight: 500;
 }
 
+.room {
+	display: grid;
+	grid-template-columns: 250px minmax(0, 1fr) 290px;
+	height: calc(100% - 60px);
+	background: var(--page);
+}
+
+.next,
+.people {
+	display: flex;
+	flex-direction: column;
+	padding: 22px 14px;
+	background: var(--pane);
+}
+
+.people {
+	padding-right: 48px;
+	border-left: 1px solid var(--line);
+}
+
+.next {
+	border-right: 1px solid var(--line);
+	font-size: 0.9375rem;
+}
+
+.next p {
+	padding: 0.6rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.next .nextTitle {
+	padding-top: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+.next .nextCurrent {
+	border-radius: 9px;
+	background: var(--fill);
+}
+
 .play {
 	display: flex;
 	flex-direction: column;
-	gap: 40px;
-	padding: 44px 32px;
+	gap: 34px;
+	padding: 48px 16px 0;
 	text-align: center;
 }
 

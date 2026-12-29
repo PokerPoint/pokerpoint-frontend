@@ -25,7 +25,7 @@ export default function Hand({ cards, selected, onVote }: Props) {
 	}, [cards, onVote]);
 
 	return (
-		<div className={style.hand} role="group" aria-label="Your cards">
+		<div className={style.hand} data-long={cards.length > 9 || undefined} role="group" aria-label="Your cards">
 			{cards.map((value, index) => (
 				<button
 					key={value}

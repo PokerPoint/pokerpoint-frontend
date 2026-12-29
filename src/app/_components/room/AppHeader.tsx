@@ -1,4 +1,4 @@
-import { Check, Link2 } from "lucide-react";
+import { Check, Share } from "lucide-react";
 import Button from "../shared/Button";
 import Logo from "../shared/Logo";
 import ThemeToggle from "../shared/ThemeToggle";
@@ -29,11 +29,11 @@ export default function AppHeader({ room }: Props) {
 					<ThemeToggle />
 					{room && (
 						<>
-							<Button variant="subtle" onClick={room.onLeave}>
+							<Button variant="link" onClick={room.onLeave}>
 								Leave
 							</Button>
 							<Button variant={room.alone ? "primary" : "subtle"} onClick={room.onInvite}>
-								{room.copied ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
+								{room.copied ? <Check size={15} aria-hidden="true" /> : <Share size={15} aria-hidden="true" />}
 								{room.copied ? "Copied" : "Invite"}
 							</Button>
 						</>

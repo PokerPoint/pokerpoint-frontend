@@ -6,6 +6,7 @@ const KEYS = {
 	jiraRoom: "pokerPointJiraRoom",
 	lastRoom: "pokerPointLastRoom",
 	queue: "pokerPointQueue",
+	sittingOut: "pokerPointSittingOut",
 };
 
 /** The server deletes a room 8 hours after it is created, so nothing about it is worth keeping longer. */
@@ -83,6 +84,15 @@ export const storage = {
 
 	clearLastRoom(): void {
 		if (typeof window !== "undefined") localStorage.removeItem(KEYS.lastRoom);
+	},
+
+	isSittingOut(roomId: string): boolean {
+		return read<string>(KEYS.sittingOut) === roomId;
+	},
+
+	setSittingOut(roomId: string, sittingOut: boolean): void {
+		if (sittingOut) write(KEYS.sittingOut, roomId);
+		else if (typeof window !== "undefined") localStorage.removeItem(KEYS.sittingOut);
 	},
 
 	/** Only the latest room's tickets are kept. */

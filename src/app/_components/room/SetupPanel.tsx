@@ -96,12 +96,12 @@ export default function SetupPanel({ invitedTo, defaultName, lastRoom, onCreate,
 				</button>
 			)}
 
-			<form className={`sheet ${style.card}`} onSubmit={submit}>
+			<form className={style.form} onSubmit={submit}>
+				<div className={style.group}>
 				{mode === "join" && !invited && (
-					<label className={field.field}>
-						<span className={field.label}>Room link</span>
+					<label className={style.row}>
+						<span>Room link</span>
 						<input
-							className={field.input}
 							value={link}
 							onChange={(event) => setLink(event.target.value)}
 							placeholder="Paste the link or room ID"
@@ -111,10 +111,9 @@ export default function SetupPanel({ invitedTo, defaultName, lastRoom, onCreate,
 					</label>
 				)}
 
-				<label className={field.field}>
-					<span className={field.label}>Your name</span>
+				<label className={style.row}>
+					<span>Your name</span>
 					<input
-						className={field.input}
 						value={displayName}
 						onChange={(event) => setDisplayName(event.target.value)}
 						placeholder="Alex"
@@ -125,57 +124,57 @@ export default function SetupPanel({ invitedTo, defaultName, lastRoom, onCreate,
 				</label>
 
 				{mode === "create" && (
-					<>
-						<label className={field.field}>
-							<span className={field.label}>Room name</span>
+					<label className={style.row}>
+						<span>Room name</span>
+						<input
+							value={roomName}
+							onChange={(event) => setRoomName(event.target.value)}
+							placeholder="Sprint 24 planning"
+							maxLength={80}
+							autoComplete="off"
+							autoFocus={Boolean(defaultName)}
+						/>
+					</label>
+				)}
+				</div>
+
+				{mode === "create" && (
+					<fieldset className={style.decks}>
+						<legend>Cards</legend>
+						<div className={style.options}>
+							{DECKS.map((deck) => (
+								<label key={deck.id} className={style.option}>
+									<input
+										type="radio"
+										name="deck"
+										className="srOnly"
+										checked={deckId === deck.id}
+										onChange={() => setDeckId(deck.id)}
+									/>
+									{deck.label}
+								</label>
+							))}
+						</div>
+						{deckId === "custom" && (
 							<input
 								className={field.input}
-								value={roomName}
-								onChange={(event) => setRoomName(event.target.value)}
-								placeholder="Sprint 24 planning"
-								maxLength={80}
+								value={custom}
+								onChange={(event) => setCustom(event.target.value)}
+								placeholder="Values separated by commas: 1, 2, 4, 8"
+								aria-label="Card values, separated by commas"
 								autoComplete="off"
-								autoFocus={Boolean(defaultName)}
+								autoFocus
 							/>
-						</label>
-
-						<fieldset className={style.decks}>
-							<legend className={field.label}>Cards</legend>
-							<div className={style.options}>
-								{DECKS.map((deck) => (
-									<label key={deck.id} className={style.option}>
-										<input
-											type="radio"
-											name="deck"
-											className="srOnly"
-											checked={deckId === deck.id}
-											onChange={() => setDeckId(deck.id)}
-										/>
-										{deck.label}
-									</label>
+						)}
+						{cards.length > 0 && (
+							<div className={style.preview} aria-hidden="true">
+								{cards.slice(0, PREVIEW_LIMIT).map((value) => (
+									<span key={value}>{value}</span>
 								))}
+								{cards.length > PREVIEW_LIMIT && <em>and {cards.length - PREVIEW_LIMIT} more</em>}
 							</div>
-							{deckId === "custom" && (
-								<input
-									className={field.input}
-									value={custom}
-									onChange={(event) => setCustom(event.target.value)}
-									placeholder="Values separated by commas: 1, 2, 4, 8"
-									aria-label="Card values, separated by commas"
-									autoComplete="off"
-									autoFocus
-								/>
-							)}
-							{cards.length > 0 && (
-								<div className={style.preview} aria-hidden="true">
-									{cards.slice(0, PREVIEW_LIMIT).map((value) => (
-										<span key={value}>{value}</span>
-									))}
-									{cards.length > PREVIEW_LIMIT && <em>and {cards.length - PREVIEW_LIMIT} more</em>}
-								</div>
-							)}
-						</fieldset>
-					</>
+						)}
+					</fieldset>
 				)}
 
 				{error && (
