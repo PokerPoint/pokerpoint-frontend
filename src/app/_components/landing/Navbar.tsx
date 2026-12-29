@@ -5,14 +5,14 @@ import ThemeToggle from "../shared/ThemeToggle";
 import style from "./Navbar.module.css";
 
 const links = [
-	{ label: "Features", href: "/#features" },
 	{ label: "How it works", href: "/#how" },
+	{ label: "Features", href: "/#features" },
 	{ label: "FAQ", href: "/#faq" },
 ];
 
 export default function Navbar() {
 	return (
-		<header className={`glassBar ${style.header}`}>
+		<header className={`glassBar siteHeader ${style.header}`}>
 			<nav className={`container ${style.nav}`} aria-label="Main">
 				<Logo />
 				<div className={style.actions}>

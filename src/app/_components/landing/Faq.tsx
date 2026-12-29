@@ -1,5 +1,4 @@
-import Reveal from "../shared/Reveal";
-import section from "./Section.module.css";
+import { ChevronDown } from "lucide-react";
 import style from "./Faq.module.css";
 
 const FAQS = [
@@ -31,22 +30,18 @@ const FAQS = [
 
 export default function Faq() {
 	return (
-		<section id="faq" className={section.page}>
-			<div className={`container ${section.section} ${style.inner}`}>
-				<Reveal variant="blur">
-					<h2 className={`${section.heading} ${style.heading}`}>Questions? Answers.</h2>
-				</Reveal>
-				<div className={style.list}>
-					{FAQS.map((faq, index) => (
-						<Reveal key={faq.q} delay={index * 60}>
-							<details className={style.item}>
-								<summary>
-									{faq.q}
-									<span className={style.plus} aria-hidden="true" />
-								</summary>
-								<p className={style.answer}>{faq.a}</p>
-							</details>
-						</Reveal>
+		<section id="faq" className={style.section}>
+			<div className={`container ${style.inner}`}>
+				<h2 className={style.heading}>Questions</h2>
+				<div>
+					{FAQS.map((faq) => (
+						<details key={faq.q} className={style.item}>
+							<summary>
+								{faq.q}
+								<ChevronDown size={20} aria-hidden="true" />
+							</summary>
+							<p className={style.answer}>{faq.a}</p>
+						</details>
 					))}
 				</div>
 			</div>

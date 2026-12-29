@@ -95,7 +95,7 @@
 
 .input:focus {
 	outline: none;
-	border-color: var(--accent-bright);
+	border-color: var(--ink);
 	background: var(--field-focus);
 	box-shadow: 0 0 0 4px var(--accent-ring);
 }
@@ -123,8 +123,8 @@
 
 .presetActive,
 .presetActive:hover {
-	background: var(--accent-soft);
-	color: var(--accent-text);
+	background: var(--button);
+	color: var(--button-ink);
 }
 
 .preview {

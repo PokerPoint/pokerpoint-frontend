@@ -53,8 +53,8 @@
 }
 
 .close:hover {
-	color: var(--accent-strong);
-	border-color: var(--accent);
+	color: var(--ink);
+	border-color: var(--ink);
 }
 
 .body {

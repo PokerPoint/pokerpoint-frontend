@@ -62,14 +62,14 @@ export default function AppPage() {
 
 	if (room.status === "joined") {
 		return (
-			<div className={`appAura ${style.app}`}>
+			<div className={style.app}>
 				<RoomSession room={room} />
 			</div>
 		);
 	}
 
 	return (
-		<div className={`appAura ${style.app}`}>
+		<div className={style.app}>
 			<AppHeader />
 			{room.status === "joining" ? (
 				<div className={style.loading}>

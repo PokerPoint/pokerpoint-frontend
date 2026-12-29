@@ -8,15 +8,6 @@
 	text-align: center;
 }
 
-.wash {
-	position: absolute;
-	inset: 0;
-	opacity: 0.6;
-	-webkit-mask-image: linear-gradient(to bottom, black, transparent);
-	mask-image: linear-gradient(to bottom, black, transparent);
-	pointer-events: none;
-}
-
 .title {
 	position: relative;
 	font-size: clamp(2.6rem, 7vw, 3.75rem);
@@ -64,7 +55,7 @@
 }
 
 .prose a {
-	color: var(--accent-text);
+	color: var(--ink);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }

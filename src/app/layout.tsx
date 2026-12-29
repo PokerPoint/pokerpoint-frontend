@@ -11,6 +11,8 @@ const inter = Inter({
 	subsets: ["latin"],
 	variable: "--font-inter",
 	display: "swap",
+	// The optical size axis switches large text to Inter Display.
+	axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
@@ -44,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="en" className={inter.variable} suppressHydrationWarning>
 			<head>
-				{/* Marks the page as scripted before first paint, so scroll reveals start hidden only when they can run. */}
+				{/* Marks the page as scripted before first paint, so scenes that need scripting only start then. */}
 				<script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
 			</head>
 			<body>

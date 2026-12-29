@@ -9,6 +9,7 @@
 	align-items: center;
 	gap: 1.25rem;
 	padding: 1rem 1.25rem;
+	box-shadow: var(--shadow-lg);
 	animation: enter 0.6s var(--ease) both;
 }
 
@@ -20,7 +21,7 @@
 }
 
 .icon {
-	color: var(--accent-text);
+	color: var(--ink);
 	flex-shrink: 0;
 	margin-top: 0.1rem;
 }
@@ -32,7 +33,7 @@
 }
 
 .text a {
-	color: var(--accent-text);
+	color: var(--ink);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }

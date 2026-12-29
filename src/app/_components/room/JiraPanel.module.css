@@ -42,7 +42,7 @@
 
 .input:focus {
 	outline: none;
-	border-color: var(--accent-bright);
+	border-color: var(--ink);
 	background: var(--field-focus);
 	box-shadow: 0 0 0 4px var(--accent-ring);
 }
@@ -86,14 +86,14 @@
 	padding: 0.35rem 0.8rem;
 	border: none;
 	border-radius: 999px;
-	background: var(--accent-soft);
-	color: var(--accent-text);
+	background: var(--fill-hover);
+	color: var(--ink);
 	font-size: 0.8125rem;
 	font-weight: 600;
 	transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 .start:hover {
-	background: var(--accent);
-	color: var(--accent-contrast);
+	background: var(--button);
+	color: var(--button-ink);
 }

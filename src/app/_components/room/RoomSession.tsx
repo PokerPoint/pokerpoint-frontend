@@ -27,7 +27,7 @@ export default function RoomSession({ room }: Props) {
 			<AppHeader roomName={room.roomName} onLeave={room.leave} />
 			{room.reconnecting && (
 				<div className={style.reconnecting} role="status">
-					<span className={`glass ${style.reconnectingPill}`}>
+					<span className={`sheet ${style.reconnectingPill}`}>
 						<WifiOff size={16} />
 						Connection lost. Reconnecting…
 					</span>
@@ -36,7 +36,7 @@ export default function RoomSession({ room }: Props) {
 			<main className={`container ${style.main}`}>
 				<div className={style.workspace}>
 					<p className={style.roomName}>{room.roomName}</p>
-					<section className={`glass ${style.board}`}>
+					<section className={`sheet ${style.board}`}>
 						<header className={style.boardHead}>
 							<div className={style.heading}>
 								<span className={style.label}>{revealed ? "Results" : "Now estimating"}</span>
@@ -80,10 +80,10 @@ export default function RoomSession({ room }: Props) {
 
 					{room.isOwner && (
 						<>
-							<section className={`glass ${style.panel}`}>
+							<section className={`sheet ${style.panel}`}>
 								<TicketPanel onSetCard={room.setCard} />
 							</section>
-							<section className={`glass ${style.panel}`}>
+							<section className={`sheet ${style.panel}`}>
 								<JiraPanel
 									roomId={roomId}
 									tickets={room.jiraTickets}
@@ -96,11 +96,11 @@ export default function RoomSession({ room }: Props) {
 				</div>
 
 				<div className={style.sidebar}>
-					<section className={`glass ${style.panel}`}>
+					<section className={`sheet ${style.panel}`}>
 						<h2 className={style.panelTitle}>Invite your team</h2>
 						<RoomShare roomId={roomId} />
 					</section>
-					<div className={`glass ${style.panel}`}>
+					<div className={`sheet ${style.panel}`}>
 						<ParticipantList
 							participants={room.participants}
 							votedUserIds={room.votedUserIds}

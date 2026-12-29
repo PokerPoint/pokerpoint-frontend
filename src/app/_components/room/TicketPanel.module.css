@@ -47,7 +47,7 @@
 
 .textarea:focus {
 	outline: none;
-	border-color: var(--accent-bright);
+	border-color: var(--ink);
 	background: var(--field-focus);
 	box-shadow: 0 0 0 4px var(--accent-ring);
 }
@@ -75,7 +75,7 @@
 }
 
 .current {
-	background: var(--accent-soft);
+	background: var(--fill-hover);
 }
 
 .dragging {
@@ -106,7 +106,7 @@
 	flex-shrink: 0;
 	font-size: 0.8125rem;
 	font-weight: 600;
-	color: var(--accent-text);
+	color: var(--ink);
 }
 
 .iconBtn {

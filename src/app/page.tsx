@@ -1,11 +1,9 @@
 import Navbar from "./_components/landing/Navbar";
 import Hero from "./_components/landing/Hero";
-import Demo from "./_components/landing/Demo";
-import Features from "./_components/landing/Features";
-import HowItWorks from "./_components/landing/HowItWorks";
-import Free from "./_components/landing/Free";
+import CardTurn from "./_components/landing/CardTurn";
+import Tiles from "./_components/landing/Tiles";
+import Facts from "./_components/landing/Facts";
 import Faq from "./_components/landing/Faq";
-import ClosingCta from "./_components/landing/ClosingCta";
 import Footer from "./_components/landing/Footer";
 
 export default function HomePage() {
@@ -14,12 +12,10 @@ export default function HomePage() {
 			<Navbar />
 			<main>
 				<Hero />
-				<Demo />
-				<Features />
-				<HowItWorks />
-				<Free />
+				<CardTurn />
+				<Tiles />
+				<Facts />
 				<Faq />
-				<ClosingCta />
 			</main>
 			<Footer />
 		</>

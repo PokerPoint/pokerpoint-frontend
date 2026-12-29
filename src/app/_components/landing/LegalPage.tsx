@@ -15,7 +15,6 @@ export default function LegalPage({ title, effectiveDate, children }: Props) {
 			<Navbar />
 			<main className={style.page}>
 				<header className={style.head}>
-					<div className={`aura ${style.wash}`} aria-hidden="true" />
 					<h1 className={style.title}>{title}</h1>
 					<p className={style.date}>Effective date: {effectiveDate}</p>
 				</header>

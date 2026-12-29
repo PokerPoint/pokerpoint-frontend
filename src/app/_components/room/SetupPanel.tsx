@@ -89,7 +89,7 @@ export default function SetupPanel({ defaultRoomId, defaultName, onCreate, onJoi
 				</p>
 			</header>
 
-			<div className={`glass ${style.card}`}>
+			<div className={`sheet ${style.card}`}>
 				<div className={style.tabs} role="tablist">
 					<button
 						type="button"

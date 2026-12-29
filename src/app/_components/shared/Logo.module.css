@@ -20,3 +20,11 @@
 :global(html:not(.dark)) .light {
 	display: inline;
 }
+
+:global(html[data-nav-dark]:not(.dark) .siteHeader) .dark {
+	display: inline;
+}
+
+:global(html[data-nav-dark]:not(.dark) .siteHeader) .light {
+	display: none;
+}

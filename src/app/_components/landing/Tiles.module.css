@@ -1,0 +1,230 @@
+.section {
+	padding: 0.75rem;
+	background: var(--page);
+}
+
+.grid {
+	display: grid;
+	gap: 0.75rem;
+	list-style: none;
+}
+
+.tile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	height: 36rem;
+	padding: 3.25rem 1.25rem 0;
+	background: var(--tile);
+	text-align: center;
+	overflow: hidden;
+}
+
+.title {
+	font-size: clamp(2.25rem, 4vw, 3rem);
+}
+
+.body {
+	margin-top: 0.5rem;
+	max-width: 24rem;
+	font-size: 1.1875rem;
+	line-height: 1.35;
+	color: var(--ink-dim);
+	text-wrap: balance;
+}
+
+.visual {
+	flex: 1;
+	min-height: 0;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+}
+
+.dark {
+	background: #000;
+	color: #f5f5f7;
+}
+
+.dark .body {
+	color: #a1a1a6;
+}
+
+:global(.dark) .dark {
+	background: #161617;
+}
+
+@media (min-width: 860px) {
+	.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Deck: a hand of cards, held from below the tile */
+.fan {
+	position: relative;
+	align-self: flex-end;
+	width: min(13rem, 34vw);
+	aspect-ratio: 5 / 7;
+	margin-bottom: 2rem;
+}
+
+.fanCard {
+	position: absolute;
+	inset: 0;
+	transform-origin: 50% 165%;
+	transform: rotate(calc(var(--n) * 13deg));
+	transition: transform 0.7s var(--ease);
+}
+
+@media (hover: hover) {
+	.tile:hover .fanCard {
+		transform: rotate(calc(var(--n) * 15.5deg)) translateY(-3%);
+	}
+}
+
+/* Jira */
+.window {
+	width: min(33rem, 100%);
+	margin-top: 2.75rem;
+	padding: 1.25rem;
+	border-radius: 20px 20px 0 0;
+	background: var(--surface);
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 20px 50px -10px rgb(0 0 0 / 0.16);
+	text-align: left;
+}
+
+:global(.dark) .window {
+	background: var(--surface-2);
+}
+
+.query {
+	padding: 0.75rem 0.95rem;
+	border-radius: 12px;
+	box-shadow: inset 0 0 0 1px var(--line-strong);
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ticket {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	padding: 0.95rem 0.25rem;
+	border-bottom: 1px solid var(--line);
+	font-size: 0.9375rem;
+}
+
+.query + .ticket {
+	margin-top: 0.4rem;
+}
+
+.key {
+	color: var(--ink-faint);
+}
+
+@media (max-width: 480px) {
+	.key {
+		display: none;
+	}
+}
+
+.summary {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 500;
+}
+
+.vote {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.3rem 0.75rem;
+	border-radius: 999px;
+	background: var(--fill);
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+/* Keyboard: the number row, close up */
+.keys {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-shrink: 0;
+}
+
+.keycap {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.7rem;
+	width: 15rem;
+	aspect-ratio: 1;
+	flex-shrink: 0;
+	border-radius: 1.6rem;
+	background: linear-gradient(170deg, #2b2b2d, #1a1a1b 70%);
+	box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.05),
+		0 3px 0 #050505, 0 0 0 5px #0b0b0c;
+	color: #f5f5f7;
+	font-size: 3rem;
+	font-weight: 400;
+	line-height: 1;
+}
+
+:global(.dark) .keycap {
+	box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.16), 0 3px 0 #050505, 0 0 0 5px #0b0b0c;
+}
+
+.keycap:nth-child(2) {
+	background: linear-gradient(170deg, #232325, #151516 70%);
+	transform: translateY(3px);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 5px #0b0b0c;
+	color: #ff7a1a;
+}
+
+/* Join */
+.phone {
+	margin-top: 2.75rem;
+}
+
+.join {
+	padding: 6rem 1.4rem 0;
+	text-align: left;
+}
+
+.joinTitle {
+	margin-bottom: 1.75rem;
+	font-size: 2rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+.joinLabel {
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.joinField {
+	margin-block: 0.4rem 0.9rem;
+	padding: 0.75rem 0.95rem;
+	border-radius: 12px;
+	background: var(--surface);
+	box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 4px var(--accent-ring);
+}
+
+.joinButton {
+	padding: 0.8rem;
+	border-radius: 999px;
+	background: var(--button);
+	color: var(--button-ink);
+	text-align: center;
+	font-weight: 500;
+}

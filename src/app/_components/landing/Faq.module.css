@@ -1,15 +1,17 @@
+.section {
+	background: var(--page);
+	padding-bottom: clamp(5rem, 10vw, 8rem);
+}
+
 .inner {
-	max-width: 48rem;
+	display: grid;
+	gap: 1.5rem;
+	padding-top: clamp(3rem, 6vw, 4.5rem);
+	border-top: 1px solid var(--line);
 }
 
 .heading {
-	text-align: center;
-	font-size: clamp(2.5rem, 6vw, 3.75rem);
-}
-
-.list {
-	margin-top: 3rem;
-	border-top: 1px solid var(--line);
+	font-size: clamp(2rem, 4vw, 3rem);
 }
 
 .item {
@@ -21,65 +23,42 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	padding-block: 1.4rem;
+	padding-block: 1.2rem;
 	list-style: none;
 	cursor: pointer;
-	font-size: 1.25rem;
+	font-size: 1.1875rem;
 	font-weight: 600;
-	letter-spacing: -0.02em;
+	letter-spacing: -0.012em;
+}
+
+.item:first-child summary {
+	padding-top: 0.6rem;
 }
 
 .item summary::-webkit-details-marker {
 	display: none;
 }
 
-.item::details-content {
-	block-size: 0;
-	overflow: hidden;
-	transition: block-size 0.45s var(--ease), content-visibility 0.45s allow-discrete;
-}
-
-.item[open]::details-content {
-	block-size: auto;
-}
-
-.plus {
-	position: relative;
-	width: 2rem;
-	height: 2rem;
+.item summary svg {
 	flex-shrink: 0;
-	border-radius: 999px;
-	background: var(--fill);
-	color: var(--ink-dim);
-	transition: rotate 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
+	color: var(--ink-faint);
+	transition: rotate 0.3s var(--ease);
 }
 
-.plus::before,
-.plus::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	margin: auto;
-	width: 12px;
-	height: 1.5px;
-	border-radius: 2px;
-	background: currentColor;
-}
-
-.plus::after {
-	rotate: 90deg;
-}
-
-.item[open] .plus {
-	rotate: 45deg;
-	background: var(--accent-soft);
-	color: var(--accent-text);
+.item[open] summary svg {
+	rotate: 180deg;
 }
 
 .answer {
-	max-width: 40rem;
-	padding-bottom: 1.5rem;
+	max-width: 38rem;
+	padding-bottom: 1.4rem;
 	font-size: 1.0625rem;
-	line-height: 1.6;
-	color: var(--ink-faint);
+	line-height: 1.5;
+	color: var(--ink-dim);
+}
+
+@media (min-width: 900px) {
+	.inner {
+		grid-template-columns: 1fr 2fr;
+	}
 }

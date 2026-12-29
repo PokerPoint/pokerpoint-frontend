@@ -107,7 +107,7 @@ export default function RevealResults({ votes, displayNameFor }: Props) {
 						/>
 						<Bar dataKey="count" radius={[8, 8, 8, 8]} barSize={26}>
 							{summary.chartData.map((entry) => (
-								<Cell key={entry.name} fill={entry.top ? "var(--accent-bright)" : "var(--bar)"} />
+								<Cell key={entry.name} fill={entry.top ? "var(--accent)" : "var(--bar)"} />
 							))}
 						</Bar>
 					</BarChart>

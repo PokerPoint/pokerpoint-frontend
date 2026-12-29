@@ -61,8 +61,8 @@
 .label {
 	display: block;
 	font-size: 0.9375rem;
-	font-weight: 600;
-	color: var(--accent-text);
+	font-weight: 500;
+	color: var(--ink-faint);
 	margin-bottom: 0.35rem;
 }
 
@@ -111,13 +111,14 @@
 	gap: 0.5rem;
 	padding: 0.5rem 1.1rem;
 	border-radius: 999px;
+	box-shadow: var(--shadow-lg);
 	font-size: 0.875rem;
 	font-weight: 500;
 	animation: drop 0.5s var(--ease) both;
 }
 
 .reconnectingPill svg {
-	color: var(--accent-text);
+	color: var(--ink);
 }
 
 @keyframes drop {
