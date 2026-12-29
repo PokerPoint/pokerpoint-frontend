@@ -67,19 +67,6 @@
 	font-weight: 600;
 }
 
-.deskBar img {
-	height: 26px;
-}
-
-.logoDark,
-:global(.dark) .logoLight {
-	display: none;
-}
-
-:global(.dark) .logoDark {
-	display: block;
-}
-
 .leave {
 	justify-self: end;
 	padding: 0.35rem 0.95rem;

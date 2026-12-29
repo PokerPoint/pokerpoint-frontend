@@ -7,6 +7,7 @@ import ParticipantList from "../room/ParticipantList";
 import RevealResults from "../room/RevealResults";
 import { cardPresets } from "@/lib/config";
 import { Participant, RevealedVote } from "@/lib/types";
+import { Wordmark } from "../shared/Logo";
 import { Laptop, Phone } from "./Devices";
 import style from "./Stage.module.css";
 
@@ -92,8 +93,7 @@ export default function Stage() {
 					<Laptop>
 						<div className={style.desk}>
 							<div className={style.deskBar}>
-								<img src="/logo-light.svg" alt="" className={style.logoLight} />
-								<img src="/logo.svg" alt="" className={style.logoDark} />
+								<Wordmark />
 								<span>{ROOM}</span>
 								<span className={style.leave}>Leave</span>
 							</div>

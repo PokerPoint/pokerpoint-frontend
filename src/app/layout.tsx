@@ -23,9 +23,11 @@ export const metadata: Metadata = {
 	},
 	description: site.description,
 	icons: {
-		icon: "/favicon.ico",
-		shortcut: "/favicon.ico",
-		apple: "/favicon.ico",
+		icon: [
+			{ url: "/favicon.ico", sizes: "48x48" },
+			{ url: "/icon.svg", type: "image/svg+xml" },
+		],
+		apple: "/apple-touch-icon.png",
 	},
 	openGraph: {
 		type: "website",

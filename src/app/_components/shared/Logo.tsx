@@ -1,5 +1,18 @@
 import Link from "next/link";
+import Mark from "./Mark";
 import style from "./Logo.module.css";
+
+/** The mark and wordmark, without a link. */
+export function Wordmark() {
+	return (
+		<span className={style.logo}>
+			<Mark className={style.mark} />
+			<span>
+				poker<span className={style.point}>point</span>
+			</span>
+		</span>
+	);
+}
 
 interface Props {
 	href?: string;
@@ -8,9 +21,8 @@ interface Props {
 
 export default function Logo({ href = "/", className }: Props) {
 	return (
-		<Link href={href} className={[style.logo, className].filter(Boolean).join(" ")} aria-label="PokerPoint home">
-			<img src="/logo.svg" alt="PokerPoint" className={style.dark} />
-			<img src="/logo-light.svg" alt="PokerPoint" className={style.light} />
+		<Link href={href} className={[style.link, className].filter(Boolean).join(" ")} aria-label="PokerPoint home">
+			<Wordmark />
 		</Link>
 	);
 }

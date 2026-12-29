@@ -1,30 +1,24 @@
-.logo {
+.link {
 	display: inline-flex;
-	align-items: center;
 	flex-shrink: 0;
 }
 
-.logo img {
-	height: 26px;
+.logo {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	color: var(--ink);
+	font-size: 1.3rem;
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: -0.03em;
+}
+
+.mark {
+	height: 1.65rem;
 	width: auto;
 }
 
-.light {
-	display: none;
-}
-
-:global(html:not(.dark)) .dark {
-	display: none;
-}
-
-:global(html:not(.dark)) .light {
-	display: inline;
-}
-
-:global(html[data-nav-dark]:not(.dark) .siteHeader) .dark {
-	display: inline;
-}
-
-:global(html[data-nav-dark]:not(.dark) .siteHeader) .light {
-	display: none;
+.point {
+	color: var(--ink-faint);
 }

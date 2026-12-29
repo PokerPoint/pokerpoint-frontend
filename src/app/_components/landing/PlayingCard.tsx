@@ -1,3 +1,4 @@
+import Mark from "../shared/Mark";
 import style from "./PlayingCard.module.css";
 
 /** A printed estimation card: the value large in the middle, and in two corners. */
@@ -14,7 +15,7 @@ export function CardFace({ value }: { value: string }) {
 export function CardBack() {
 	return (
 		<span className={`${style.face} ${style.back}`}>
-			<img src="/mark.svg" alt="" />
+			<Mark className={style.mark} />
 		</span>
 	);
 }
