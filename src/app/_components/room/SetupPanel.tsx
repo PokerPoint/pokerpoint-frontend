@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Button from "../shared/Button";
-import { cardPresets, parseRoomId } from "@/lib/config";
+import { cardPresets, limits, parseRoomId } from "@/lib/config";
 import { LastRoom } from "@/lib/types";
 import field from "../shared/Field.module.css";
 import style from "./SetupPanel.module.css";
@@ -25,7 +25,7 @@ const DECKS = [
 const PREVIEW_LIMIT = 13;
 
 /** Splits on commas and drops repeats, because two identical cards cannot be told apart. */
-const parseCards = (raw: string) => [...new Set(raw.split(",").map((c) => c.trim()).filter(Boolean))];
+const parseCards = (raw: string) => [...new Set(raw.split(",").map((c) => c.trim().slice(0, limits.card).trim()).filter(Boolean))].slice(0, limits.cards);
 
 export default function SetupPanel({ invitedTo, defaultName, lastRoom, onCreate, onJoin }: Props) {
 	const [mode, setMode] = useState<"create" | "join">(invitedTo ? "join" : "create");
@@ -117,7 +117,7 @@ export default function SetupPanel({ invitedTo, defaultName, lastRoom, onCreate,
 						value={displayName}
 						onChange={(event) => setDisplayName(event.target.value)}
 						placeholder="Alex"
-						maxLength={40}
+						maxLength={limits.name}
 						autoComplete="given-name"
 						autoFocus={mode === "create" ? !defaultName : invited}
 					/>
@@ -130,7 +130,7 @@ export default function SetupPanel({ invitedTo, defaultName, lastRoom, onCreate,
 							value={roomName}
 							onChange={(event) => setRoomName(event.target.value)}
 							placeholder="Sprint 24 planning"
-							maxLength={80}
+							maxLength={limits.roomName}
 							autoComplete="off"
 							autoFocus={Boolean(defaultName)}
 						/>

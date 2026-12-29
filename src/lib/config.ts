@@ -3,6 +3,7 @@ export const config = {
 	webSocketUrl: "wss://wss.production.pokerpoint.co.uk",
 	jira: {
 		clientId: "HDIuLGOg69GDy95TMXopOPGXJAdN0sdf",
+		linkUrl: "https://api.production.pokerpoint.co.uk/jira/link",
 		redirectUri: "https://api.production.pokerpoint.co.uk/jira/callback",
 		scope: "read:jira-work",
 	},
@@ -18,6 +19,15 @@ export const config = {
 	copyResetDelayMs: 2000,
 	// The server takes a second or two to answer; past this it is not going to.
 	replyTimeoutMs: 10000,
+};
+
+/** Kept in step with shared/limits.ts in pokerpoint-backend, which enforces them. */
+export const limits = {
+	name: 40,
+	roomName: 80,
+	ticket: 300,
+	card: 12,
+	cards: 30,
 };
 
 export const cardPresets = {

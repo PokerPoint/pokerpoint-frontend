@@ -6,7 +6,9 @@ import SetupPanel from "../_components/room/SetupPanel";
 import RoomSession from "../_components/room/RoomSession";
 import Button from "../_components/shared/Button";
 import Spinner from "../_components/shared/Spinner";
+import { useToast } from "../_components/shared/Toast";
 import { useRoom } from "@/hooks/useRoom";
+import { readJiraReturn } from "@/lib/jira";
 import { storage } from "@/lib/storage";
 import { createRoom, roomExists } from "@/lib/api";
 import { LastRoom } from "@/lib/types";
@@ -22,6 +24,7 @@ const APP_PATH = "/app/";
 
 export default function AppPage() {
 	const room = useRoom();
+	const { notify } = useToast();
 	const { join, leave, roomId, roomName, status } = room;
 	// What the setup screen starts from. Null until the browser has been asked.
 	const [entry, setEntry] = useState<Entry | null>(null);
@@ -54,10 +57,19 @@ export default function AppPage() {
 
 		async function open() {
 			const params = new URLSearchParams(window.location.search);
-			const invitedTo = params.get("roomId") ?? "";
+			const jira = readJiraReturn(window.location.hash);
+			if (window.location.hash.includes("jira-")) {
+				// Take Jira's one-time code out of the address bar and history.
+				window.history.replaceState(null, "", APP_PATH);
+			}
+			const invitedTo = jira?.roomId ?? params.get("roomId") ?? "";
 			const name = storage.getDisplayName();
-			if (invitedTo && params.get("jira")) {
-				storage.setJiraLinked(invitedTo);
+			if (jira) {
+				try {
+					await jira.finish();
+				} catch (error) {
+					notify(error instanceof Error ? error.message : "Could not sign in to Jira.", "error");
+				}
 				setFromJira(true);
 			}
 			if (invitedTo && name) {
@@ -70,7 +82,7 @@ export default function AppPage() {
 			setEntry({ invitedTo, name, lastRoom: storage.getLastRoom() });
 		}
 		void open();
-	}, [checkAndEnter]);
+	}, [checkAndEnter, notify]);
 
 	useEffect(() => {
 		if (status === "closed" && storage.getLastRoom()?.roomId === roomId) storage.clearLastRoom();

@@ -37,6 +37,12 @@ export interface Queue {
 	currentId: string | null;
 }
 
+/** A Jira sign-in that has been started and not yet finished. */
+export interface JiraSignIn {
+	state: string;
+	roomId: string;
+}
+
 export interface LastRoom {
 	roomId: string;
 	roomName: string;

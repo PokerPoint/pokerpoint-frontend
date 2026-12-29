@@ -1,9 +1,10 @@
-import { LastRoom, Queue } from "./types";
+import { JiraSignIn, LastRoom, Queue } from "./types";
 
 const KEYS = {
 	userUUID: "userUUID",
 	displayName: "pokerPointDisplayName",
 	jiraRoom: "pokerPointJiraRoom",
+	jiraSignIn: "pokerPointJiraSignIn",
 	lastRoom: "pokerPointLastRoom",
 	queue: "pokerPointQueue",
 	sittingOut: "pokerPointSittingOut",
@@ -72,6 +73,17 @@ export const storage = {
 
 	setJiraLinked(roomId: string): void {
 		write(KEYS.jiraRoom, roomId);
+	},
+
+	setJiraSignIn(signIn: JiraSignIn): void {
+		write(KEYS.jiraSignIn, signIn);
+	},
+
+	/** Can only be used once. */
+	takeJiraSignIn(): JiraSignIn | null {
+		const signIn = read<JiraSignIn>(KEYS.jiraSignIn);
+		if (typeof window !== "undefined") localStorage.removeItem(KEYS.jiraSignIn);
+		return signIn;
 	},
 
 	getLastRoom(): LastRoom | null {

@@ -3,7 +3,10 @@
 	color: var(--ink-dim);
 }
 
-.note a {
+.note button {
+	padding: 0;
+	border: none;
+	background: none;
 	color: var(--ink);
 	text-decoration: underline;
 	text-underline-offset: 2px;

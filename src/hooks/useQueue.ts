@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { limits } from "@/lib/config";
 import { generateUUID, storage } from "@/lib/storage";
 import { Queue, Ticket } from "@/lib/types";
 
@@ -15,7 +16,11 @@ export function useQueue(roomId: string) {
 	}, [roomId, queue]);
 
 	const add = useCallback((texts: string[]): Ticket[] => {
-		const created = texts.map((text) => ({ id: generateUUID(), text, estimate: null }));
+		const created = texts.map((text) => ({
+			id: generateUUID(),
+			text: text.slice(0, limits.ticket).trim(),
+			estimate: null,
+		}));
 		setQueue((prev) => ({ ...prev, tickets: [...prev.tickets, ...created] }));
 		return created;
 	}, []);

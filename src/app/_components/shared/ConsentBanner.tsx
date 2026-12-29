@@ -1,27 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Cookie } from "lucide-react";
 import { ConsentChoice, readConsent, updateGtagConsent, writeConsent } from "@/lib/consent";
+import { useHydrated } from "@/hooks/useHydrated";
 import style from "./ConsentBanner.module.css";
 
 export default function ConsentBanner() {
-	const [visible, setVisible] = useState(false);
-
-	useEffect(() => {
-		if (readConsent() === null) {
-			setVisible(true);
-		}
-	}, []);
+	const hydrated = useHydrated();
+	const [answered, setAnswered] = useState(false);
 
 	function choose(choice: ConsentChoice) {
 		writeConsent(choice);
 		updateGtagConsent(choice);
-		setVisible(false);
+		setAnswered(true);
 	}
 
-	if (!visible) {
+	if (!hydrated || answered || readConsent() !== null) {
 		return null;
 	}
 

@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import Button from "../shared/Button";
 import Modal from "../shared/Modal";
-import { buildJiraAuthUrl } from "@/lib/jira";
+import { startJiraSignIn } from "@/lib/jira";
 import { storage } from "@/lib/storage";
 import { JiraTicket } from "@/lib/types";
 import field from "../shared/Field.module.css";
@@ -46,7 +46,7 @@ export default function JiraImport({ roomId, tickets, error, busy, onFetch, onAd
 					Sign in to Jira to fetch tickets with a JQL query. You will come straight back to this room, and
 					your ticket list will still be here.
 				</p>
-				<Button href={buildJiraAuthUrl(roomId)}>Continue to Jira</Button>
+				<Button onClick={() => startJiraSignIn(roomId)}>Continue to Jira</Button>
 			</Modal>
 		);
 	}
@@ -70,12 +70,18 @@ export default function JiraImport({ roomId, tickets, error, busy, onFetch, onAd
 			<div role="status">
 				{error && (
 					<p className={style.note}>
-						{error} <a href={buildJiraAuthUrl(roomId)}>Sign in to Jira</a>
+						{error}{" "}
+						<button type="button" onClick={() => startJiraSignIn(roomId)}>
+							Sign in to Jira
+						</button>
 					</p>
 				)}
 				{tickets?.length === 0 && (
 					<p className={style.note}>
-						Jira returned no tickets. Check the query, or <a href={buildJiraAuthUrl(roomId)}>sign in to Jira again</a>{" "}
+						Jira returned no tickets. Check the query, or{" "}
+						<button type="button" onClick={() => startJiraSignIn(roomId)}>
+							sign in to Jira again
+						</button>{" "}
 						if it has been a while.
 					</p>
 				)}
