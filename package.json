@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/export-to-docs.mjs",
     "start": "next start",
     "lint": "eslint"
   },
